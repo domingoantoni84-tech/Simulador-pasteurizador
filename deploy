@@ -1,0 +1,4 @@
+git reset HEAD .
+rm -rf __pycache__
+mv requirements requirements.txt
+pip install -r requirements.txt
