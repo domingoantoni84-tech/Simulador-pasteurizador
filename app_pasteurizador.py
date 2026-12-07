@@ -1,145 +1,94 @@
-def build_interactive_chart(
-    df_prof: pd.DataFrame,
-    zone_temps: np.ndarray,
-    zone_lengths_m: np.ndarray,
-    target_pu: float,
-    max_peak_c: float,
-    title_text: str,
-):
-    # Muestreo ligero para movimiento suave del puntero
-    step_stride = max(1, len(df_prof) // 250)
-    df_sub = df_prof.iloc[::step_stride].copy()
-    if len(df_prof) > 0 and (df_sub.empty or df_sub.iloc[-1]["Distancia (m)"] != df_prof.iloc[-1]["Distancia (m)"]):
-        df_sub = pd.concat([df_sub, df_prof.iloc[[-1]]], ignore_index=True)
+import json
+import altair as alt
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import streamlit as st
+from scipy.optimize import minimize
 
-    # Bloques azules por cámara
-    cam_rows = []
-    x_pos = 0.0
-    for idx, (sp_c, z_len) in enumerate(zip(zone_temps, zone_lengths_m), start=1):
-        x_next = x_pos + float(z_len)
-        cam_rows.append({
-            "Cámara": f"Cámara {idx}",
-            "x0": round(x_pos, 2),
-            "x1": round(x_next, 2),
-            "Setpoint_Camara": float(sp_c),
-        })
-        x_pos = x_next
-    df_cam = pd.DataFrame(cam_rows)
+try:
+    import torch  # noqa: F401
+    TORCH_AVAILABLE = True
+except Exception:
+    TORCH_AVAILABLE = False
 
-    max_temp_val = max(
-        float(df_sub["Temp. Cámara (Setpoint)"].max()) if not df_sub.empty else 65.0,
-        float(df_sub["Temperatura de la botella"].max()) if not df_sub.empty else 65.0,
-        float(max_peak_c),
-        65.0,
-    )
-    max_pu_val = max(
-        float(df_sub["UPs Acumuladas"].max()) if not df_sub.empty else 1.0,
-        float(target_pu),
-        1.0,
-    )
+st.set_page_config(
+    page_title="Simulador Predictivo - Pasteurizador de Cerveza",
+    layout="wide",
+)
 
-    df_sub["UP_escalada"] = (df_sub["UPs Acumuladas"] / max_pu_val) * max_temp_val
-    target_pu_escalado = (float(target_pu) / max_pu_val) * max_temp_val
+CP_BEER = 4180.0
 
-    hover = alt.selection_point(
-        fields=["Distancia (m)"],
-        nearest=True,
-        on="pointermove",
-        empty=False,
-    )
+VOLUME_DEFAULTS = {
+    330: {"can": (57.8, 10.5), "bottle": (61.5, 220.0)},
+    340: {"can": (58.0, 11.0), "bottle": (61.8, 230.0)},
+    500: {"can": (66.0, 14.5), "bottle": (68.5, 310.0)},
+    710: {"can": (73.7, 34.0), "bottle": (78.0, 460.0)},
+    740: {"can": (75.0, 35.5), "bottle": (79.5, 480.0)},
+    970: {"can": (87.0, 42.0), "bottle": (87.4, 665.0)},
+    1000: {"can": (88.0, 44.0), "bottle": (88.5, 690.0)},
+    1200: {"can": (92.0, 50.0), "bottle": (94.0, 790.0)},
+}
 
-    camaras_bars = (
-        alt.Chart(df_cam)
-        .mark_rect(color="#1d6ff2", opacity=0.25, stroke="#60a5fa", strokeWidth=1.0)
-        .encode(
-            x=alt.X("x0:Q", title="Distancia del Túnel (m)"),
-            x2="x1:Q",
-            y=alt.Y("Setpoint_Camara:Q", title="Temperatura (°C)", scale=alt.Scale(domain=[0, max_temp_val * 1.06])),
-            y2=alt.datum(0),
-            tooltip=[
-                alt.Tooltip("Cámara:N", title="Cámara"),
-                alt.Tooltip("Setpoint_Camara:Q", title="Setpoint Cámara (°C)", format=".1f"),
-                alt.Tooltip("x0:Q", title="Inicio (m)", format=".2f"),
-                alt.Tooltip("x1:Q", title="Fin (m)", format=".2f"),
-            ],
-        )
-    )
+MATERIAL_PROPS = {
+    "Aluminio (Lata)": {"key": "can", "cp": 900.0, "u_up": 515.0, "u_down": 485.0},
+    "Vidrio (Botella)": {"key": "bottle", "cp": 840.0, "u_up": 240.0, "u_down": 225.0},
+}
 
-    pu_area = (
-        alt.Chart(df_sub)
-        .mark_area(
-            color="#e6d619",
-            fillOpacity=0.28,
-            line={"color": "#f5e027", "strokeWidth": 2.2},
-        )
-        .encode(
-            x=alt.X("Distancia (m):Q"),
-            y=alt.Y("UP_escalada:Q", scale=alt.Scale(domain=[0, max_temp_val * 1.06])),
-        )
-    )
-
-    botella_line = (
-        alt.Chart(df_sub)
-        .mark_line(color="#ff2b2b", strokeWidth=3.0)
-        .encode(
-            x=alt.X("Distancia (m):Q"),
-            y=alt.Y("Temperatura de la botella:Q", scale=alt.Scale(domain=[0, max_temp_val * 1.06])),
-        )
-    )
-
-    puntos_activos = (
-        alt.Chart(df_sub)
-        .mark_circle(size=75, color="#ffffff", stroke="#ff2b2b", strokeWidth=2)
-        .encode(
-            x=alt.X("Distancia (m):Q"),
-            y=alt.Y("Temperatura de la botella:Q"),
-            opacity=alt.condition(hover, alt.value(1.0), alt.value(0.0)),
-        )
-    )
-
-    puntos_pu = (
-        alt.Chart(df_sub)
-        .mark_circle(size=65, color="#f5e027", stroke="#111317", strokeWidth=1.5)
-        .encode(
-            x=alt.X("Distancia (m):Q"),
-            y=alt.Y("UP_escalada:Q"),
-            opacity=alt.condition(hover, alt.value(1.0), alt.value(0.0)),
-        )
-    )
-
-    guia_vertical = (
-        alt.Chart(df_sub)
-        .mark_rule(color="#9ca3af", strokeDash=[3, 3], strokeWidth=1.2)
-        .encode(
-            x=alt.X("Distancia (m):Q"),
-            opacity=alt.condition(hover, alt.value(0.85), alt.value(0.0)),
-            tooltip=[
-                alt.Tooltip("Distancia (m):Q", title="Distancia (m)", format=".2f"),
-                alt.Tooltip("Temp. Cámara (Setpoint):Q", title="Setpoint Cámara (°C)", format=".1f"),
-                alt.Tooltip("Temperatura de la botella:Q", title="Temperatura de la botella (°C)", format=".2f"),
-                alt.Tooltip("UPs Acumuladas:Q", title="UPs Acumuladas", format=".2f"),
-            ],
-        )
-        .add_params(hover)
-    )
-
-    ref_df = pd.DataFrame({
-        "y_max_t": [float(max_peak_c)],
-        "y_obj_pu": [target_pu_escalado],
-    })
-    max_temp_rule = alt.Chart(ref_df).mark_rule(color="#ffa500", strokeDash=[5, 4], strokeWidth=1.4).encode(y="y_max_t:Q")
-    target_pu_rule = alt.Chart(ref_df).mark_rule(color="#2ecc71", strokeDash=[5, 4], strokeWidth=1.4).encode(y="y_obj_pu:Q")
-
-    return (
-        alt.layer(
-            camaras_bars,
-            pu_area,
-            botella_line,
-            max_temp_rule,
-            target_pu_rule,
-            puntos_pu,
-            puntos_activos,
-            guia_vertical,
-        )
-        .properties(title=title_text, height=440)
-    )
+RECIPES_DB = {
+    "001 - 354ml Can - 30 PU, 90000 Bph CS": {
+        "product_no": "001", "name": "354ml Can - 30 PU, 90000 Bph CS",
+        "volume_ml": 354, "setpoint_pu": 30.0, "capacity_bph": 90000,
+        "diameter_m": 0.06612, "heat_capacity_jk": 1492.23,
+        "avg_heat_up_coeff": 0.007509, "avg_heat_down_coeff": 0.008056,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "past_par_x": 60.0, "past_par_z": 6.946803,
+        "zone_setpoints_c": [30.0, 42.0, 55.0, 63.0, 64.0, 63.5, 56.0, 43.0, 32.0, 27.0, 24.0],
+    },
+    "002 - 354ml Can - 10 PU, 90000 Bph CS": {
+        "product_no": "002", "name": "354ml Can - 10 PU, 90000 Bph CS",
+        "volume_ml": 354, "setpoint_pu": 12.2, "capacity_bph": 90000,
+        "diameter_m": 0.06612, "heat_capacity_jk": 1492.23,
+        "avg_heat_up_coeff": 0.007509, "avg_heat_down_coeff": 0.008056,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "past_par_x": 60.0, "past_par_z": 6.946803,
+        "zone_setpoints_c": [29.0, 36.0, 48.0, 59.0, 61.0, 60.5, 52.0, 40.0, 31.0, 26.0, 24.0],
+    },
+    "006 - 473ml Can - 34 PU, 79000 Bph CS": {
+        "product_no": "006", "name": "473ml Can - 34 PU, 79000 Bph CS",
+        "volume_ml": 473, "setpoint_pu": 35.0, "capacity_bph": 79000,
+        "diameter_m": 0.066, "heat_capacity_jk": 5200.62,
+        "avg_heat_up_coeff": 0.0065, "avg_heat_down_coeff": 0.0064,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 55.0,
+        "past_par_x": 60.0, "past_par_z": 6.946803,
+        "zone_setpoints_c": [30.0, 44.0, 57.0, 64.0, 65.0, 64.5, 57.0, 44.0, 32.0, 27.0, 24.0],
+    },
+    "011 - 710ml Can - 30 PU, 60000 Bph CS": {
+        "product_no": "011", "name": "710ml Can - 30 PU, 60000 Bph CS",
+        "volume_ml": 710, "setpoint_pu": 30.0, "capacity_bph": 60000,
+        "diameter_m": 0.0737, "heat_capacity_jk": 3002.76,
+        "avg_heat_up_coeff": 0.006034, "avg_heat_down_coeff": 0.005872,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "past_par_x": 60.0, "past_par_z": 6.946803,
+        "zone_setpoints_c": [30.0, 43.0, 56.0, 63.5, 64.5, 64.0, 56.5, 43.0, 32.0, 27.0, 24.0],
+    },
+    "017 - 355ml Bottle - 10 PU, 85000 Bph CS": {
+        "product_no": "017", "name": "355ml Bottle - 10 PU, 85000 Bph CS",
+        "volume_ml": 355, "setpoint_pu": 10.6, "capacity_bph": 85000,
+        "diameter_m": 0.0618, "heat_capacity_jk": 1733.0,
+        "avg_heat_up_coeff": 0.004083, "avg_heat_down_coeff": 0.00383,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "past_par_x": 60.0, "past_par_z": 6.946803,
+        "zone_setpoints_c": [29.5, 39.0, 52.0, 61.5, 63.0, 62.5, 54.0, 41.5, 31.5, 26.5, 24.0],
+    },
+    "021 - 975ml Bottle - 30 PU, 21000 Bph CS": {
+        "product_no": "021", "name": "975ml Bottle - 30 PU, 21000 Bph CS",
+        "volume_ml": 975, "setpoint_pu": 30.0, "capacity_bph": 21000,
+        "diameter_m": 0.0874, "heat_capacity_jk": 4781.46,
+        "avg_heat_up_coeff": 0.001989, "avg_heat_down_coeff": 0.001798,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "past_par_x": 60.0, "past_par_z": 6.946803,
+        "zone_setpoints_c": [30.0, 45.0, 58.0, 64.5, 65.5, 65.0, 57.5, 44.0, 32.0, 27.0, 24.0],
+    },
+    "026 - Lata 410 - Fila Quilmes - 10 PU, 85000 Bph CS": {
+        "product_no": "026", "name": "L
