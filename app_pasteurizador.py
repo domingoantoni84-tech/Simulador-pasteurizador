@@ -39,16 +39,16 @@ def load_model(seq_len):
     model.eval()
     return model
 
-st.set_page_config(page_title="Simulador Krones - Pasteurizador", layout="wide")
+st.set_page_config(page_title="Simulador Predictivo - Pasteurizador", layout="wide")
 
-# --- BARRA LATERAL CON PARÁMETROS KRONES ---
+# --- BARRA LATERAL CON PARÁMETROS DEL EQUIPO ---
 try:
-    st.sidebar.image("pexels-criss-30848808.jpg", caption="Monitoreo Krones - Línea de Aluminio", use_container_width=True)
+    st.sidebar.image("pexels-criss-30848808.jpg", caption="Monitoreo de Pasteurización", use_container_width=True)
 except:
-    st.sidebar.warning("Sube 'pexels-criss-30848808.jpg' al panel de archivos de Colab.")
+    pass
 
-st.title("Simulador Predictivo Krones - Pasteurizador de Cerveza")
-st.markdown("Modelo híbrido configurado con parámetros OEM y gráficos personalizados de alta precisión.")
+st.title("Simulador Predictivo - Pasteurizador de Cerveza")
+st.markdown("Modelo híbrido configurado con parámetros termodinámicos y gráficos personalizados de alta precisión.")
 
 st.sidebar.markdown("---")
 st.sidebar.header("1. Características Físicas del Equipo")
@@ -63,7 +63,7 @@ velocidad_cinta_m = velocidad_cm_min / 100.0
 tiempo_residencia_total = longitud_tunel / velocidad_cinta_m
 
 st.sidebar.markdown("---")
-st.sidebar.header("2. Coeficientes Krones y HeatCapacity (OEM)")
+st.sidebar.header("2. Parámetros de equipo")
 avg_heat_up_coeff = st.sidebar.number_input("AverageHeatUpCoeff", min_value=0.001, max_value=0.050, value=0.0065, step=0.0005, format="%.4f")
 avg_heat_gap_coeff = st.sidebar.number_input("AverageHeatGapCoeff", min_value=0.001, max_value=0.050, value=0.0066, step=0.0005, format="%.4f")
 avg_heat_down_coeff = st.sidebar.number_input("AverageHeatDownCoeff", min_value=0.001, max_value=0.050, value=0.0030, step=0.0005, format="%.4f")
@@ -141,7 +141,7 @@ for i in range(seq_len):
         grad = 0
     else:
         grad = water_temps[i] - water_temps[i-1]
-
+        
     if w_temp >= 60.0 and abs(grad) < 0.2:
         coeff = avg_heat_gap_coeff
     elif grad > 0 or (i < seq_len // 2 and w_temp > temp_inicial):
@@ -179,8 +179,8 @@ st.subheader("Resultados y KPIs de Planta")
 k1, k2, k3, k4 = st.columns(4)
 
 k1.metric(
-    label="UP Totales Predichas",
-    value=f"{pu_final:.2f} UP",
+    label="UP Totales Predichas", 
+    value=f"{pu_final:.2f} UP", 
     delta=f"{pu_final - pu_objetivo:+.2f} vs Obj",
     delta_color="normal" if abs(pu_final - pu_objetivo) <= 2.5 else "inverse"
 )
@@ -193,49 +193,49 @@ fig = make_subplots(specs=[[{"secondary_y": True}]])
 
 # 1. Temp Agua (Setpoints) -> Azul línea continua
 fig.add_trace(go.Scatter(
-    x=time_axis, y=water_temps,
-    name="Temp Agua (Setpoints)",
+    x=time_axis, y=water_temps, 
+    name="Temp Agua (Setpoints)", 
     line=dict(color="blue", dash="solid")
 ), secondary_y=False)
 
 # 2. Temp Núcleo (Lata/Vidrio) -> Rojo continuo
 fig.add_trace(go.Scatter(
-    x=time_axis, y=t_core,
-    name=f"Temp Núcleo ({tipo_envase})",
+    x=time_axis, y=t_core, 
+    name=f"Temp Núcleo ({tipo_envase})", 
     line=dict(color="red", width=3, dash="solid")
 ), secondary_y=False)
 
 # 3. UP Acumuladas -> Amarillo con relleno semitransparente
 fig.add_trace(go.Scatter(
-    x=time_axis, y=pu_cumulative,
-    name="UP Acumuladas",
-    line=dict(color="gold"),
-    fill="tozeroy",
+    x=time_axis, y=pu_cumulative, 
+    name="UP Acumuladas", 
+    line=dict(color="gold"), 
+    fill="tozeroy", 
     fillcolor="rgba(255, 255, 0, 0.25)"
 ), secondary_y=True)
 
 # 4. Línea horizontal punteada de temperatura máxima en verde
 max_temp_val = np.max(t_core)
 fig.add_hline(
-    y=max_temp_val,
-    line_dash="dash",
-    line_color="green",
-    annotation_text=f"Máx Temp: {max_temp_val:.1f}°C",
+    y=max_temp_val, 
+    line_dash="dash", 
+    line_color="green", 
+    annotation_text=f"Máx Temp: {max_temp_val:.1f}°C", 
     secondary_y=False
 )
 
 # Línea de referencia UP objetivo
 fig.add_hline(
-    y=pu_objetivo,
-    line_dash="dot",
-    line_color="darkorange",
-    annotation_text=f"Obj: {pu_objetivo} UP",
+    y=pu_objetivo, 
+    line_dash="dot", 
+    line_color="darkorange", 
+    annotation_text=f"Obj: {pu_objetivo} UP", 
     secondary_y=True
 )
 
 fig.update_layout(
-    height=480,
-    hovermode="x unified",
-    title=f"Perfil Térmico Krones y Letalidad Acumulada ({tipo_envase})"
+    height=480, 
+    hovermode="x unified", 
+    title=f"Perfil Térmico y Letalidad Acumulada ({tipo_envase})"
 )
 st.plotly_chart(fig, use_container_width=True)
