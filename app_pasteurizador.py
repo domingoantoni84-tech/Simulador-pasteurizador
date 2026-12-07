@@ -2,7 +2,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 # Constantes caloríficas calibradas con tabProduct (Krones WinPastDim)
-CP_BEER = 4180.0  # J/(kg·K)
+CP_CERVEZA = 4180.0  # J/(kg·K)
 MATERIAL_PROPS = {
     "Aluminio (Lata)": {"cp": 900.0, "u_up": 515.0, "u_down": 485.0, "u_gap": 200.0, "max_dt_shock": 35.0},
     "Vidrio (Botella)": {"cp": 840.0, "u_up": 240.0, "u_down": 225.0, "u_gap": 115.0, "max_dt_shock": 22.0},
