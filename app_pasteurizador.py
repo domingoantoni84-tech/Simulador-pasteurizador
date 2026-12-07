@@ -294,4 +294,103 @@ def main():
         decks = 1 if "1 Piso" in arquitectura else 2
         n_zones = st.selectbox("Número de Cámaras / Zonas", [9, 10, 11, 12], index=2)
         total_len = st.number_input("Longitud Total del Túnel (m)", min_value=10.0, max_value=45.0, value=22.0, step=0.5)
-        belt_width = st.slider("Ancho Útil del Pasteurizador (m)", min_value=1.5, max_value=6.0, value=4.5, step=0
+        belt_width = st.slider("Ancho Útil del Pasteurizador (m)", min_value=1.5, max_value=6.0, value=4.5, step=0.1)
+
+        if modo == "Receta de Base de Datos (tabProduct)":
+            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(RECIPES_DB.keys()))
+            receta_activa = RECIPES_DB[receta_key].copy()
+            base_bph = receta_activa["capacity_bph"] * decks if receta_activa["capacity_bph"] > 0 else 20000 * decks
+            bph_input = st.number_input(
+                f"Cadencia ({arquitectura}) [BPH]",
+                min_value=1000, max_value=240000, value=int(base_bph), step=1000,
+                key=f"bph_db_{receta_key}_{decks}",
+            )
+            preset_temps = adapt_zone_setpoints(receta_activa.get("zone_setpoints_c"), n_zones)
+            rec_token = f"db_{receta_activa['product_no']}_{n_zones}"
+        else:
+            vol_sel = st.selectbox("Volumen neto (ml)", [330, 340, 500, 710, 740, 970, 1000, 1200], index=0)
+            material_sel = st.selectbox("Material del envase", list(MATERIAL_PROPS.keys()))
+            mat_key = MATERIAL_PROPS[material_sel]["key"]
+            auto_diam, auto_weight = VOLUME_DEFAULTS[vol_sel][mat_key]
+            diam_mm = st.number_input("Diámetro envase (mm) [auto]", min_value=40.0, max_value=130.0, value=float(auto_diam), step=0.5, key=f"d_{vol_sel}_{mat_key}")
+            cont_g = st.number_input("Peso envase vacío (g) [auto]", min_value=5.0, max_value=1200.0, value=float(auto_weight), step=1.0, key=f"w_{vol_sel}_{mat_key}")
+            pu_obj = st.number_input("UPs Objetivo", min_value=1.0, max_value=80.0, value=12.0, step=0.5)
+            t_desc_max = st.number_input("Temp. Descarga Máx. (°C)", min_value=15.0, max_value=45.0, value=29.5, step=0.5)
+            def_bph = (65000 if "Aluminio" in material_sel else 32000) * decks
+            bph_input = st.number_input(
+                f"Cadencia ({arquitectura}) [BPH]",
+                min_value=2000, max_value=240000, value=int(def_bph), step=1000,
+                key=f"bph_gen_{vol_sel}_{mat_key}_{decks}",
+            )
+            receta_activa = synthesize_recipe(
+                f"{vol_sel}ml {mat_key.upper()} ({decks}P) - {pu_obj} PU",
+                vol_sel, diam_mm, cont_g, material_sel, pu_obj, bph_input, belt_width, decks, n_zones, t_desc_max,
+            )
+            preset_temps = receta_activa["zone_setpoints_c"]
+            rec_token = f"gen_{vol_sel}_{mat_key}_{n_zones}"
+
+        speed_ms = bph_to_speed_ms(bph_input, receta_activa["diameter_m"], belt_width, decks)
+        bph_real = speed_ms_to_bph(speed_ms, receta_activa["diameter_m"], belt_width, decks)
+
+    active_temps = st.session_state.opt_map.get(rec_token, preset_temps)
+    zone_lengths = np.full(n_zones, total_len / n_zones)
+
+    st.subheader("Variables Operativas: Setpoints de Temperatura por Cámara")
+    zone_temps = []
+    for start_i in range(0, n_zones, 6):
+        row_cols = st.columns(6)
+        for j in range(6):
+            idx = start_i + j
+            if idx < n_zones:
+                with row_cols[j]:
+                    val = st.number_input(
+                        f"Cámara {idx + 1} (°C)",
+                        min_value=10.0, max_value=95.0,
+                        value=float(active_temps[idx]),
+                        step=0.5,
+                        key=f"sp_{rec_token}_{idx}",
+                    )
+                    zone_temps.append(val)
+
+    zone_temps_arr = np.asarray(zone_temps, dtype=float)
+
+    if st.button("Auto-optimizar Setpoints para UPs Objetivo"):
+        st.session_state.opt_map[rec_token] = optimize_setpoints(receta_activa, zone_lengths, speed_ms, zone_temps_arr)
+        st.rerun()
+
+    df_prof, pu_final, t_discharge, t_peak = simulate_tunnel(zone_temps_arr, zone_lengths, speed_ms, receta_activa)
+
+    k1, k2, k3, k4, k5 = st.columns(5)
+    k1.metric("UPs Acumuladas Predichas", f"{pu_final:.2f}", delta=f"Obj: {receta_activa['setpoint_pu']:.1f}")
+    k2.metric("Cadencia Operativa", f"{bph_real:,.0f} BPH", delta=arquitectura)
+    k3.metric("Velocidad Cinta", f"{speed_ms:.4f} m/s")
+    k4.metric("Temp. Descarga", f"{t_discharge:.2f} °C", delta=f"Lím: {receta_activa['discharge_temp_c']:.1f} °C")
+    k5.metric("Temp. Pico Botella", f"{t_peak:.2f} °C")
+
+    fig = build_chart(
+        df_prof=df_prof,
+        zone_temps=zone_temps_arr,
+        zone_lengths_m=zone_lengths,
+        target_pu=receta_activa["setpoint_pu"],
+        max_peak_c=63.5,
+        title_text=f"Perfil Térmico y UPs Acumuladas — {receta_activa['name']}",
+    )
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
+
+    with st.expander("Detalle de parámetros y tabla de perfil"):
+        st.json(receta_activa)
+        st.dataframe(df_prof, use_container_width=True)
+        st.download_button(
+            "Descargar receta (JSON)",
+            data=json.dumps(receta_activa, indent=2),
+            file_name=f"{receta_activa['name'].replace(' ', '_')}.json",
+            mime="application/json",
+        )
+
+
+try:
+    main()
+except Exception as err:
+    st.error("Ocurrió un error al renderizar la aplicación:")
+    st.exception(err)
