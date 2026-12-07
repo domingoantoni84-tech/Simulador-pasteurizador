@@ -31,80 +31,80 @@ VOLUME_DEFAULTS = {
 }
 
 MATERIAL_PROPS = {
-    "Aluminio (Lata)": {"key": "can", "cp": 900.0, "u_up": 515.0, "u_down": 485.0, "u_gap": 200.0},
-    "Vidrio (Botella)": {"key": "bottle", "cp": 840.0, "u_up": 240.0, "u_down": 225.0, "u_gap": 115.0},
+    "Aluminio (Lata)": {"key": "can", "cp": 900.0, "u_up": 515.0, "u_down": 485.0},
+    "Vidrio (Botella)": {"key": "bottle", "cp": 840.0, "u_up": 240.0, "u_down": 225.0},
 }
 
 RECIPES_DB = {
     "001 - 354ml Can - 30 PU, 90000 Bph CS": {
         "product_no": "001", "name": "354ml Can - 30 PU, 90000 Bph CS",
-        "setpoint_pu": 30.0, "capacity_bph": 90000, "diameter_m": 0.06612,
-        "liquid_weight_kg": 0.354, "container_weight_kg": 0.0115, "heat_capacity_jk": 1492.23,
+        "volume_ml": 354, "setpoint_pu": 30.0, "capacity_bph": 90000,
+        "diameter_m": 0.06612, "heat_capacity_jk": 1492.23,
         "avg_heat_up_coeff": 0.007509, "avg_heat_down_coeff": 0.008056,
-        "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [30.0, 42.0, 55.0, 63.0, 64.0, 63.5, 56.0, 43.0, 32.0, 27.0, 24.0],
     },
     "002 - 354ml Can - 10 PU, 90000 Bph CS": {
         "product_no": "002", "name": "354ml Can - 10 PU, 90000 Bph CS",
-        "setpoint_pu": 12.2, "capacity_bph": 90000, "diameter_m": 0.06612,
-        "liquid_weight_kg": 0.354, "container_weight_kg": 0.0115, "heat_capacity_jk": 1492.23,
+        "volume_ml": 354, "setpoint_pu": 12.2, "capacity_bph": 90000,
+        "diameter_m": 0.06612, "heat_capacity_jk": 1492.23,
         "avg_heat_up_coeff": 0.007509, "avg_heat_down_coeff": 0.008056,
-        "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [29.0, 36.0, 48.0, 59.0, 61.0, 60.5, 52.0, 40.0, 31.0, 26.0, 24.0],
     },
     "006 - 473ml Can - 34 PU, 79000 Bph CS": {
         "product_no": "006", "name": "473ml Can - 34 PU, 79000 Bph CS",
-        "setpoint_pu": 35.0, "capacity_bph": 79000, "diameter_m": 0.066,
-        "liquid_weight_kg": 0.473, "container_weight_kg": 0.014, "heat_capacity_jk": 5200.62,
+        "volume_ml": 473, "setpoint_pu": 35.0, "capacity_bph": 79000,
+        "diameter_m": 0.066, "heat_capacity_jk": 5200.62,
         "avg_heat_up_coeff": 0.0065, "avg_heat_down_coeff": 0.0064,
-        "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 55.0,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 55.0,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [30.0, 44.0, 57.0, 64.0, 65.0, 64.5, 57.0, 44.0, 32.0, 27.0, 24.0],
     },
     "011 - 710ml Can - 30 PU, 60000 Bph CS": {
         "product_no": "011", "name": "710ml Can - 30 PU, 60000 Bph CS",
-        "setpoint_pu": 30.0, "capacity_bph": 60000, "diameter_m": 0.0737,
-        "liquid_weight_kg": 0.71, "container_weight_kg": 0.034, "heat_capacity_jk": 3002.76,
+        "volume_ml": 710, "setpoint_pu": 30.0, "capacity_bph": 60000,
+        "diameter_m": 0.0737, "heat_capacity_jk": 3002.76,
         "avg_heat_up_coeff": 0.006034, "avg_heat_down_coeff": 0.005872,
-        "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [30.0, 43.0, 56.0, 63.5, 64.5, 64.0, 56.5, 43.0, 32.0, 27.0, 24.0],
     },
     "017 - 355ml Bottle - 10 PU, 85000 Bph CS": {
         "product_no": "017", "name": "355ml Bottle - 10 PU, 85000 Bph CS",
-        "setpoint_pu": 10.6, "capacity_bph": 85000, "diameter_m": 0.0618,
-        "liquid_weight_kg": 0.355, "container_weight_kg": 0.236, "heat_capacity_jk": 1733.0,
+        "volume_ml": 355, "setpoint_pu": 10.6, "capacity_bph": 85000,
+        "diameter_m": 0.0618, "heat_capacity_jk": 1733.0,
         "avg_heat_up_coeff": 0.004083, "avg_heat_down_coeff": 0.00383,
-        "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [29.5, 39.0, 52.0, 61.5, 63.0, 62.5, 54.0, 41.5, 31.5, 26.5, 24.0],
     },
     "021 - 975ml Bottle - 30 PU, 21000 Bph CS": {
         "product_no": "021", "name": "975ml Bottle - 30 PU, 21000 Bph CS",
-        "setpoint_pu": 30.0, "capacity_bph": 21000, "diameter_m": 0.0874,
-        "liquid_weight_kg": 0.975, "container_weight_kg": 0.669, "heat_capacity_jk": 4781.46,
+        "volume_ml": 975, "setpoint_pu": 30.0, "capacity_bph": 21000,
+        "diameter_m": 0.0874, "heat_capacity_jk": 4781.46,
         "avg_heat_up_coeff": 0.001989, "avg_heat_down_coeff": 0.001798,
-        "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [30.0, 45.0, 58.0, 64.5, 65.5, 65.0, 57.5, 44.0, 32.0, 27.0, 24.0],
     },
     "026 - Lata 410 - Fila Quilmes - 10 PU, 85000 Bph CS": {
         "product_no": "026", "name": "Lata 410 - Fila Quilmes - 10 PU, 85000 Bph CS",
-        "setpoint_pu": 10.6, "capacity_bph": 85000, "diameter_m": 0.06071,
-        "liquid_weight_kg": 0.411, "container_weight_kg": 0.014, "heat_capacity_jk": 1733.09,
+        "volume_ml": 411, "setpoint_pu": 10.6, "capacity_bph": 85000,
+        "diameter_m": 0.06071, "heat_capacity_jk": 1733.09,
         "avg_heat_up_coeff": 0.008016, "avg_heat_down_coeff": 0.006618,
-        "infeed_temp_c": 4.0, "discharge_temp_c": 21.93, "min_temp_pu_pickup_c": 50.0,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 21.93, "min_temp_pu_pickup_c": 50.0,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [29.0, 33.0, 46.0, 55.5, 60.5, 61.0, 60.5, 43.0, 34.0, 29.0, 22.0],
     },
     "999 - Boil-out": {
         "product_no": "999", "name": "Boil-out",
-        "setpoint_pu": 1.0, "capacity_bph": 0, "diameter_m": 0.06,
-        "liquid_weight_kg": 0.5, "container_weight_kg": 0.25, "heat_capacity_jk": 2000.0,
+        "volume_ml": 500, "setpoint_pu": 1.0, "capacity_bph": 0,
+        "diameter_m": 0.06, "heat_capacity_jk": 2000.0,
         "avg_heat_up_coeff": 0.0, "avg_heat_down_coeff": 0.0,
-        "infeed_temp_c": 4.0, "discharge_temp_c": 0.0, "min_temp_pu_pickup_c": 50.8,
+        "infeed_temp_c": 4.5, "discharge_temp_c": 0.0, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
         "zone_setpoints_c": [25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0],
     },
@@ -138,31 +138,36 @@ def speed_ms_to_bph(speed_ms: float, diameter_m: float, belt_width_m: float, dec
     return float(speed_ms) * 3600.0 * total_per_meter
 
 
-def synthesize_recipe(
-    name: str, volume_ml: int, diameter_mm: float, container_weight_g: float,
-    material: str, target_pu: float, target_bph: float, belt_width_m: float,
-    decks: int, n_zones: int, max_discharge_temp_c: float = 29.5,
+def compute_initial_recipe_params(
+    volume_ml: int,
+    material: str,
+    target_pu: float,
+    capacity_bph: float,
+    decks: int,
+    n_zones: int,
+    infeed_temp_c: float = 4.5,
+    discharge_temp_c: float = 29.5,
 ) -> dict:
     props = MATERIAL_PROPS[material]
+    diam_mm, cont_g = VOLUME_DEFAULTS[int(volume_ml)][props["key"]]
     m_liq_kg = volume_ml * 1e-3 * 1.005
-    m_env_kg = container_weight_g * 1e-3
-    d_m = max(diameter_mm * 1e-3, 0.01)
+    m_env_kg = cont_g * 1e-3
+    d_m = max(diam_mm * 1e-3, 0.01)
     h_m = (4.0 * (volume_ml * 1e-6) / (np.pi * (d_m ** 2))) * 1.08
     area_eff_m2 = np.pi * d_m * h_m + 0.5 * np.pi * (d_m ** 2)
     heat_capacity_jk = m_liq_kg * CP_BEER + m_env_kg * props["cp"]
     return {
-        "product_no": f"VOL-{volume_ml}-{decks}P",
-        "name": name,
+        "product_no": f"GEN-{volume_ml}",
+        "name": f"{volume_ml}ml {props['key'].upper()} ({decks}P) - {target_pu:.1f} PU",
+        "volume_ml": int(volume_ml),
         "setpoint_pu": float(target_pu),
-        "capacity_bph": int(round(target_bph)),
+        "capacity_bph": int(round(capacity_bph)),
         "diameter_m": round(d_m, 5),
-        "liquid_weight_kg": round(m_liq_kg, 4),
-        "container_weight_kg": round(m_env_kg, 4),
         "heat_capacity_jk": round(heat_capacity_jk, 2),
         "avg_heat_up_coeff": round((props["u_up"] * area_eff_m2) / heat_capacity_jk, 6),
         "avg_heat_down_coeff": round((props["u_down"] * area_eff_m2) / heat_capacity_jk, 6),
-        "infeed_temp_c": 4.5,
-        "discharge_temp_c": float(max_discharge_temp_c),
+        "infeed_temp_c": float(infeed_temp_c),
+        "discharge_temp_c": float(discharge_temp_c),
         "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0,
         "past_par_z": 6.946803,
@@ -282,56 +287,76 @@ def build_chart(df_prof: pd.DataFrame, zone_temps: np.ndarray, zone_lengths_m: n
 
 def main():
     st.title("Simulador Predictivo - Pasteurizador de Cerveza")
-    st.caption("Gemelo digital con setpoints por cámara en recetas tabProduct, autoajuste por volumen, cadencia en BPH (1 o 2 pisos), KPIs y UPs acumuladas.")
+    st.caption("Generador de Recetas con edición directa de parámetros, setpoints por cámara, cadencia en BPH (1 o 2 pisos), KPIs y UPs acumuladas.")
 
     if "opt_map" not in st.session_state:
         st.session_state.opt_map = {}
 
     with st.sidebar:
-        st.header("Configuración de Túnel y Envase")
-        modo = st.radio("Modo de receta", ["Receta de Base de Datos (tabProduct)", "Generador Automático por Volumen"])
+        st.header("Configuración de Túnel y Receta")
+        modo = st.radio("Modo de receta", ["Generador de Recetas", "Receta de Base de Datos (tabProduct)"])
         arquitectura = st.selectbox("Arquitectura del Túnel", ["1 Piso (Single-Deck)", "2 Pisos (Double-Deck)"])
         decks = 1 if "1 Piso" in arquitectura else 2
         n_zones = st.selectbox("Número de Cámaras / Zonas", [9, 10, 11, 12], index=2)
         total_len = st.number_input("Longitud Total del Túnel (m)", min_value=10.0, max_value=45.0, value=22.0, step=0.5)
         belt_width = st.slider("Ancho Útil del Pasteurizador (m)", min_value=1.5, max_value=6.0, value=4.5, step=0.1)
 
-        if modo == "Receta de Base de Datos (tabProduct)":
-            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(RECIPES_DB.keys()))
-            receta_activa = RECIPES_DB[receta_key].copy()
-            base_bph = receta_activa["capacity_bph"] * decks if receta_activa["capacity_bph"] > 0 else 20000 * decks
-            bph_input = st.number_input(
-                f"Cadencia ({arquitectura}) [BPH]",
-                min_value=1000, max_value=240000, value=int(base_bph), step=1000,
-                key=f"bph_db_{receta_key}_{decks}",
-            )
-            preset_temps = adapt_zone_setpoints(receta_activa.get("zone_setpoints_c"), n_zones)
-            rec_token = f"db_{receta_activa['product_no']}_{n_zones}"
-        else:
-            vol_sel = st.selectbox("Volumen neto (ml)", [330, 340, 500, 710, 740, 970, 1000, 1200], index=0)
+        if modo == "Generador de Recetas":
+            vol_base = st.selectbox("Volumen base (ml)", [330, 340, 500, 710, 740, 970, 1000, 1200], index=0)
             material_sel = st.selectbox("Material del envase", list(MATERIAL_PROPS.keys()))
-            mat_key = MATERIAL_PROPS[material_sel]["key"]
-            auto_diam, auto_weight = VOLUME_DEFAULTS[vol_sel][mat_key]
-            diam_mm = st.number_input("Diámetro envase (mm) [auto]", min_value=40.0, max_value=130.0, value=float(auto_diam), step=0.5, key=f"d_{vol_sel}_{mat_key}")
-            cont_g = st.number_input("Peso envase vacío (g) [auto]", min_value=5.0, max_value=1200.0, value=float(auto_weight), step=1.0, key=f"w_{vol_sel}_{mat_key}")
-            pu_obj = st.number_input("UPs Objetivo", min_value=1.0, max_value=80.0, value=12.0, step=0.5)
-            t_desc_max = st.number_input("Temp. Descarga Máx. (°C)", min_value=15.0, max_value=45.0, value=29.5, step=0.5)
             def_bph = (65000 if "Aluminio" in material_sel else 32000) * decks
-            bph_input = st.number_input(
-                f"Cadencia ({arquitectura}) [BPH]",
-                min_value=2000, max_value=240000, value=int(def_bph), step=1000,
-                key=f"bph_gen_{vol_sel}_{mat_key}_{decks}",
+            base_rec = compute_initial_recipe_params(
+                volume_ml=vol_base,
+                material=material_sel,
+                target_pu=12.0,
+                capacity_bph=def_bph,
+                decks=decks,
+                n_zones=n_zones,
+                infeed_temp_c=4.5,
+                discharge_temp_c=29.5,
             )
-            receta_activa = synthesize_recipe(
-                f"{vol_sel}ml {mat_key.upper()} ({decks}P) - {pu_obj} PU",
-                vol_sel, diam_mm, cont_g, material_sel, pu_obj, bph_input, belt_width, decks, n_zones, t_desc_max,
-            )
-            preset_temps = receta_activa["zone_setpoints_c"]
-            rec_token = f"gen_{vol_sel}_{mat_key}_{n_zones}"
+            rec_token = f"gen_{vol_base}_{material_sel}_{decks}_{n_zones}"
+        else:
+            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(RECIPES_DB.keys()))
+            base_rec = RECIPES_DB[receta_key].copy()
+            base_rec["capacity_bph"] = int(base_rec["capacity_bph"] * decks) if base_rec["capacity_bph"] > 0 else 20000 * decks
+            rec_token = f"db_{base_rec['product_no']}_{decks}_{n_zones}"
 
-        speed_ms = bph_to_speed_ms(bph_input, receta_activa["diameter_m"], belt_width, decks)
-        bph_real = speed_ms_to_bph(speed_ms, receta_activa["diameter_m"], belt_width, decks)
+    st.subheader("Parámetros Editables de la Receta")
+    p1, p2, p3, p4 = st.columns(4)
+    with p1:
+        setpoint_pu = st.number_input("setpoint_pu (UPs Obj.)", min_value=0.1, max_value=150.0, value=float(base_rec["setpoint_pu"]), step=0.5, key=f"p_pu_{rec_token}")
+        volumen_ml = st.number_input("Volumen neto (ml)", min_value=100, max_value=2500, value=int(base_rec.get("volume_ml", 330)), step=10, key=f"p_vol_{rec_token}")
+    with p2:
+        capacity_bph = st.number_input("capacity_bph (BPH)", min_value=500, max_value=250000, value=int(base_rec["capacity_bph"]), step=1000, key=f"p_bph_{rec_token}")
+        heat_capacity_jk = st.number_input("heat_capacity_jk (J/K)", min_value=100.0, max_value=20000.0, value=float(base_rec["heat_capacity_jk"]), step=50.0, format="%.2f", key=f"p_hc_{rec_token}")
+    with p3:
+        avg_heat_up_coeff = st.number_input("avg_heat_up_coeff", min_value=0.0, max_value=0.1, value=float(base_rec["avg_heat_up_coeff"]), step=0.0005, format="%.6f", key=f"p_kup_{rec_token}")
+        avg_heat_down_coeff = st.number_input("avg_heat_down_coeff", min_value=0.0, max_value=0.1, value=float(base_rec["avg_heat_down_coeff"]), step=0.0005, format="%.6f", key=f"p_kdown_{rec_token}")
+    with p4:
+        infeed_temp_c = st.number_input("infeed_temp_c (°C)", min_value=-2.0, max_value=40.0, value=float(base_rec["infeed_temp_c"]), step=0.5, key=f"p_tin_{rec_token}")
+        discharge_temp_c = st.number_input("discharge_temp_c (°C)", min_value=0.0, max_value=50.0, value=float(base_rec["discharge_temp_c"]), step=0.5, key=f"p_tout_{rec_token}")
 
+    diam_from_vol_m = max(((volumen_ml * 1e-6) / (np.pi * 0.08)) ** 0.5, float(base_rec.get("diameter_m", 0.065))) if modo == "Generador de Recetas" else float(base_rec.get("diameter_m", 0.065))
+
+    receta_activa = {
+        **base_rec,
+        "name": f"{base_rec['name']} | {volumen_ml}ml | {setpoint_pu:.1f} PU",
+        "volume_ml": int(volumen_ml),
+        "setpoint_pu": float(setpoint_pu),
+        "capacity_bph": int(capacity_bph),
+        "heat_capacity_jk": float(heat_capacity_jk),
+        "avg_heat_up_coeff": float(avg_heat_up_coeff),
+        "avg_heat_down_coeff": float(avg_heat_down_coeff),
+        "infeed_temp_c": float(infeed_temp_c),
+        "discharge_temp_c": float(discharge_temp_c),
+        "diameter_m": diam_from_vol_m,
+    }
+
+    speed_ms = bph_to_speed_ms(capacity_bph, receta_activa["diameter_m"], belt_width, decks)
+    bph_real = speed_ms_to_bph(speed_ms, receta_activa["diameter_m"], belt_width, decks)
+
+    preset_temps = adapt_zone_setpoints(receta_activa.get("zone_setpoints_c"), n_zones)
     active_temps = st.session_state.opt_map.get(rec_token, preset_temps)
     zone_lengths = np.full(n_zones, total_len / n_zones)
 
