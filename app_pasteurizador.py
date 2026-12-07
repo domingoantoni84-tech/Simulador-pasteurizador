@@ -47,7 +47,8 @@ MATERIAL_PROPS = {
 }
 
 RECIPES_KRONES_DB = {
-    "001 - 354ml Can - 30 PU, 90000 Bph CS": {
+    "001 - 354ml Can - 30 PU, 90000 Bph CS": 
+    {
         "id": 1, "product_no": "001", "name": "354ml Can - 30 PU, 90000 Bph CS",
         "setpoint_pu": 30.0, "lowest_pu_allowed": 26.0, "low_alarm_pu": 25.8, "high_alarm_pu": 96.0,
         "capacity_bph": 90000, "max_speed_ms": 0.011963, "min_speed_ms": 0.003589,
@@ -57,7 +58,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "002 - 354ml Can - 10 PU, 90000 Bph CS": {
+    "002 - 354ml Can - 10 PU, 90000 Bph CS": 
+    {
         "id": 2, "product_no": "002", "name": "354ml Can - 10 PU, 90000 Bph CS",
         "setpoint_pu": 12.2, "lowest_pu_allowed": 10.4, "low_alarm_pu": 10.2, "high_alarm_pu": 30.0,
         "capacity_bph": 90000, "max_speed_ms": 0.011963, "min_speed_ms": 0.003589,
@@ -67,7 +69,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "003 - 354ml Can - 5 PU, 90000 Bph CS": {
+    "003 - 354ml Can - 5 PU, 90000 Bph CS": 
+    {
         "id": 3, "product_no": "003", "name": "354ml Can - 5 PU, 90000 Bph CS",
         "setpoint_pu": 5.3, "lowest_pu_allowed": 5.0, "low_alarm_pu": 4.9, "high_alarm_pu": 12.5,
         "capacity_bph": 90000, "max_speed_ms": 0.011963, "min_speed_ms": 0.003589,
@@ -77,7 +80,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "004 - 354ml Can - 8 PU - BUD, 90000 Bph CS": {
+    "004 - 354ml Can - 8 PU - BUD, 90000 Bph CS": 
+    {
         "id": 4, "product_no": "004", "name": "354ml Can - 8 PU - BUD, 90000 Bph CS",
         "setpoint_pu": 8.5, "lowest_pu_allowed": 8.0, "low_alarm_pu": 7.8, "high_alarm_pu": 20.0,
         "capacity_bph": 90000, "max_speed_ms": 0.011963, "min_speed_ms": 0.003589,
@@ -87,7 +91,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 29.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "005 - 354ml Can - 15 PU - Stella, 90000 Bph CS": {
+    "005 - 354ml Can - 15 PU - Stella, 90000 Bph CS": 
+    {
         "id": 5, "product_no": "005", "name": "354ml Can - 15 PU - Stella, 90000 Bph CS",
         "setpoint_pu": 16.9, "lowest_pu_allowed": 15.6, "low_alarm_pu": 15.4, "high_alarm_pu": 46.0,
         "capacity_bph": 90000, "max_speed_ms": 0.011963, "min_speed_ms": 0.003589,
@@ -97,7 +102,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "006 - 473ml Can - 34 PU, 79000 Bph CS": {
+    "006 - 473ml Can - 34 PU, 79000 Bph CS": 
+    {
         "id": 6, "product_no": "006", "name": "473ml Can - 34 PU, 79000 Bph CS",
         "setpoint_pu": 35.0, "lowest_pu_allowed": 34.5, "low_alarm_pu": 34.2, "high_alarm_pu": 96.0,
         "capacity_bph": 79000, "max_speed_ms": 0.01047, "min_speed_ms": 0.003276,
@@ -107,7 +113,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 55.0,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "007 - 473ml Can - Min 14 PU, 83000 Bph CS": {
+    "007 - 473ml Can - Min 14 PU, 83000 Bph CS": 
+    {
         "id": 7, "product_no": "007", "name": "473ml Can - Min 14 PU, 83000 Bph CS",
         "setpoint_pu": 14.6, "lowest_pu_allowed": 12.4, "low_alarm_pu": 12.2, "high_alarm_pu": 39.0,
         "capacity_bph": 83000, "max_speed_ms": 0.011, "min_speed_ms": 0.003296,
@@ -117,7 +124,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 55.0,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "008 - 473ml Can - 5 PU, 79000 Bph CS": {
+    "008 - 473ml Can - 5 PU, 79000 Bph CS": 
+    {
         "id": 8, "product_no": "008", "name": "473ml Can - 5 PU, 79000 Bph CS",
         "setpoint_pu": 5.3, "lowest_pu_allowed": 5.0, "low_alarm_pu": 4.9, "high_alarm_pu": 12.5,
         "capacity_bph": 79000, "max_speed_ms": 0.01047, "min_speed_ms": 0.003276,
@@ -127,7 +135,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "010 - 473ml Can - Min 15 PU - Stella, 83000 Bph CS": {
+    "010 - 473ml Can - Min 15 PU - Stella, 83000 Bph CS": 
+    {
         "id": 10, "product_no": "010", "name": "473ml Can - Min 15 PU - Stella, 83000 Bph CS",
         "setpoint_pu": 17.9, "lowest_pu_allowed": 15.6, "low_alarm_pu": 15.4, "high_alarm_pu": 46.0,
         "capacity_bph": 83000, "max_speed_ms": 0.011, "min_speed_ms": 0.003296,
@@ -137,7 +146,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "011 - 710ml Can - 30 PU, 60000 Bph CS": {
+    "011 - 710ml Can - 30 PU, 60000 Bph CS": 
+    {
         "id": 11, "product_no": "011", "name": "710ml Can - 30 PU, 60000 Bph CS",
         "setpoint_pu": 30.0, "lowest_pu_allowed": 26.0, "low_alarm_pu": 25.8, "high_alarm_pu": 96.0,
         "capacity_bph": 60000, "max_speed_ms": 0.009909, "min_speed_ms": 0.002973,
@@ -147,7 +157,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "012 - 710ml Can - 10 PU, 60000 Bph CS": {
+    "012 - 710ml Can - 10 PU, 60000 Bph CS": 
+    {
         "id": 12, "product_no": "012", "name": "710ml Can - 10 PU, 60000 Bph CS",
         "setpoint_pu": 10.6, "lowest_pu_allowed": 10.0, "low_alarm_pu": 9.8, "high_alarm_pu": 25.0,
         "capacity_bph": 60000, "max_speed_ms": 0.009909, "min_speed_ms": 0.002973,
@@ -157,7 +168,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "013 - 710ml Can - 5 PU, 60000 Bph CS": {
+    "013 - 710ml Can - 5 PU, 60000 Bph CS": 
+    {
         "id": 13, "product_no": "013", "name": "710ml Can - 5 PU, 60000 Bph CS",
         "setpoint_pu": 5.3, "lowest_pu_allowed": 5.0, "low_alarm_pu": 4.9, "high_alarm_pu": 12.5,
         "capacity_bph": 60000, "max_speed_ms": 0.009909, "min_speed_ms": 0.002973,
@@ -167,7 +179,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "014 - 710ml Can - 8 PU - BUD, 60000 Bph CS": {
+    "014 - 710ml Can - 8 PU - BUD, 60000 Bph CS": 
+    {
         "id": 14, "product_no": "014", "name": "710ml Can - 8 PU - BUD, 60000 Bph CS",
         "setpoint_pu": 8.5, "lowest_pu_allowed": 8.0, "low_alarm_pu": 7.8, "high_alarm_pu": 20.0,
         "capacity_bph": 60000, "max_speed_ms": 0.009909, "min_speed_ms": 0.002973,
@@ -177,7 +190,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 29.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "015 - 710ml Can - 15 PU - Stella, 60000 Bph CS": {
+    "015 - 710ml Can - 15 PU - Stella, 60000 Bph CS": 
+    {
         "id": 15, "product_no": "015", "name": "710ml Can - 15 PU - Stella, 60000 Bph CS",
         "setpoint_pu": 15.9, "lowest_pu_allowed": 15.0, "low_alarm_pu": 14.7, "high_alarm_pu": 37.5,
         "capacity_bph": 60000, "max_speed_ms": 0.009909, "min_speed_ms": 0.002973,
@@ -187,7 +201,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "016 - 473ml Bottle - 30 PU, 79000 Bph CS": {
+    "016 - 473ml Bottle - 30 PU, 79000 Bph CS": 
+    {
         "id": 16, "product_no": "016", "name": "473ml Bottle - 30 PU, 79000 Bph CS",
         "setpoint_pu": 28.0, "lowest_pu_allowed": 26.6, "low_alarm_pu": 27.0, "high_alarm_pu": 79.5,
         "capacity_bph": 79000, "max_speed_ms": 0.01047, "min_speed_ms": 0.003276,
@@ -197,7 +212,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 55.0,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "017 - 355ml Bottle - 10 PU, 85000 Bph CS": {
+    "017 - 355ml Bottle - 10 PU, 85000 Bph CS": 
+    {
         "id": 17, "product_no": "017", "name": "355ml Bottle - 10 PU, 85000 Bph CS",
         "setpoint_pu": 10.6, "lowest_pu_allowed": 10.0, "low_alarm_pu": 9.8, "high_alarm_pu": 30.0,
         "capacity_bph": 85000, "max_speed_ms": 0.009871, "min_speed_ms": 0.002961,
@@ -207,7 +223,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "018 - 355ml Bottle - 5 PU, 90000 Bph CS": {
+    "018 - 355ml Bottle - 5 PU, 90000 Bph CS": 
+    {
         "id": 18, "product_no": "018", "name": "355ml Bottle - 5 PU, 90000 Bph CS",
         "setpoint_pu": 5.3, "lowest_pu_allowed": 5.0, "low_alarm_pu": 4.9, "high_alarm_pu": 12.5,
         "capacity_bph": 90000, "max_speed_ms": 0.010451, "min_speed_ms": 0.003135,
@@ -217,7 +234,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "019 - 355ml Bottle - 8 PU - BUD, 53000 Bph CS": {
+    "019 - 355ml Bottle - 8 PU - BUD, 53000 Bph CS": 
+    {
         "id": 19, "product_no": "019", "name": "355ml Bottle - 8 PU - BUD, 53000 Bph CS",
         "setpoint_pu": 8.5, "lowest_pu_allowed": 8.0, "low_alarm_pu": 7.8, "high_alarm_pu": 87.5,
         "capacity_bph": 53000, "max_speed_ms": 0.006155, "min_speed_ms": 0.001846,
@@ -227,7 +245,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 29.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "020 - 355ml Bottle - 15 PU - Stella, 52000 Bph CS": {
+    "020 - 355ml Bottle - 15 PU - Stella, 52000 Bph CS": 
+    {
         "id": 20, "product_no": "020", "name": "355ml Bottle - 15 PU - Stella, 52000 Bph CS",
         "setpoint_pu": 15.9, "lowest_pu_allowed": 15.0, "low_alarm_pu": 14.7, "high_alarm_pu": 87.5,
         "capacity_bph": 52000, "max_speed_ms": 0.006038, "min_speed_ms": 0.001812,
@@ -237,7 +256,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "021 - 975ml Bottle - 30 PU, 21000 Bph CS": {
+    "021 - 975ml Bottle - 30 PU, 21000 Bph CS": 
+    {
         "id": 21, "product_no": "021", "name": "975ml Bottle - 30 PU, 21000 Bph CS",
         "setpoint_pu": 30.0, "lowest_pu_allowed": 26.0, "low_alarm_pu": 25.8, "high_alarm_pu": 96.0,
         "capacity_bph": 21000, "max_speed_ms": 0.004877, "min_speed_ms": 0.001463,
@@ -247,7 +267,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "022 - 975ml Bottle - 10 PU, 24000 Bph CS": {
+    "022 - 975ml Bottle - 10 PU, 24000 Bph CS": 
+    {
         "id": 22, "product_no": "022", "name": "975ml Bottle - 10 PU, 24000 Bph CS",
         "setpoint_pu": 10.6, "lowest_pu_allowed": 10.0, "low_alarm_pu": 9.8, "high_alarm_pu": 25.0,
         "capacity_bph": 24000, "max_speed_ms": 0.005574, "min_speed_ms": 0.001672,
@@ -257,7 +278,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "023 - 975ml Bottle - 5 PU, 27000 Bph CS": {
+    "023 - 975ml Bottle - 5 PU, 27000 Bph CS": 
+    {
         "id": 23, "product_no": "023", "name": "975ml Bottle - 5 PU, 27000 Bph CS",
         "setpoint_pu": 5.3, "lowest_pu_allowed": 5.0, "low_alarm_pu": 4.9, "high_alarm_pu": 12.5,
         "capacity_bph": 27000, "max_speed_ms": 0.006271, "min_speed_ms": 0.001881,
@@ -267,7 +289,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 31.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "024 - 975ml Bottle - 8 PU - BUD, 24000 Bph CS": {
+    "024 - 975ml Bottle - 8 PU - BUD, 24000 Bph CS": 
+    {
         "id": 24, "product_no": "024", "name": "975ml Bottle - 8 PU - BUD, 24000 Bph CS",
         "setpoint_pu": 8.5, "lowest_pu_allowed": 8.0, "low_alarm_pu": 7.8, "high_alarm_pu": 20.0,
         "capacity_bph": 24000, "max_speed_ms": 0.005574, "min_speed_ms": 0.001672,
@@ -277,7 +300,8 @@ RECIPES_KRONES_DB = {
         "infeed_temp_c": 5.0, "discharge_temp_c": 29.6, "min_temp_pu_pickup_c": 50.8,
         "past_par_x": 60.0, "past_par_z": 6.946803,
     },
-    "025 - 975ml Bottle - 15 PU - Stella, 23000 Bph CS": {
+    "025 - 975ml Bottle - 15 PU - Stella, 23000 Bph CS": 
+    {
         "id": 25, "product_no": "025", "name": "975ml Bottle - 15 PU - Stella, 23000 Bph CS",
         "setpoint_pu": 15.9, "lowest_pu_allowed": 15.0, "low_alarm_pu": 14.7, "high_alarm_pu": 37.5,
         "capacity_bph": 23000, "max_speed_ms": 0.005342, "min_speed_ms": 0.001603,
