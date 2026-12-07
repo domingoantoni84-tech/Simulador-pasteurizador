@@ -16,32 +16,33 @@ st.set_page_config(
     layout="wide",
 )
 
-# ---------------------------------------------------------------------------
-# 1. Constantes físicas y catálogo extraído de tabProduct (31 registros)
-# ---------------------------------------------------------------------------
 CP_BEER = 4180.0  # J/(kg·K)
+
+VOLUME_DEFAULTS = {
+    330: {"can": (57.8, 10.5), "bottle": (61.5, 220.0)},
+    340: {"can": (58.0, 11.0), "bottle": (61.8, 230.0)},
+    500: {"can": (66.0, 14.5), "bottle": (68.5, 310.0)},
+    710: {"can": (73.7, 34.0), "bottle": (78.0, 460.0)},
+    740: {"can": (75.0, 35.5), "bottle": (79.5, 480.0)},
+    970: {"can": (87.0, 42.0), "bottle": (87.4, 665.0)},
+    1000: {"can": (88.0, 44.0), "bottle": (88.5, 690.0)},
+    1200: {"can": (92.0, 50.0), "bottle": (94.0, 790.0)},
+}
 
 MATERIAL_PROPS = {
     "Aluminio (Lata)": {
+        "key": "can",
         "cp": 900.0,
         "u_up": 515.0,
         "u_down": 485.0,
         "u_gap": 200.0,
-        "max_dt_shock": 35.0,
     },
     "Vidrio (Botella)": {
+        "key": "bottle",
         "cp": 840.0,
         "u_up": 240.0,
         "u_down": 225.0,
         "u_gap": 115.0,
-        "max_dt_shock": 22.0,
-    },
-    "PET": {
-        "cp": 1200.0,
-        "u_up": 210.0,
-        "u_down": 195.0,
-        "u_gap": 100.0,
-        "max_dt_shock": 30.0,
     },
 }
 
@@ -350,249 +351,4 @@ RECIPES_KRONES_DB = {
         "id": 26, "product_no": "999", "name": "Boil-out",
         "setpoint_pu": 1.0, "lowest_pu_allowed": 0.0, "low_alarm_pu": 0.0, "high_alarm_pu": 100.0,
         "capacity_bph": 0, "max_speed_ms": 0.0, "min_speed_ms": 0.0,
-        "diameter_m": 0.06, "liquid_weight_kg": 0.5, "container_weight_kg": 0.25,
-        "heat_capacity_jk": 2000.0,
-        "avg_heat_up_coeff": 0.0, "avg_heat_down_coeff": 0.0, "avg_heat_gap_coeff": 0.0,
-        "infeed_temp_c": 4.0, "discharge_temp_c": 0.0, "min_temp_pu_pickup_c": 50.8,
-        "past_par_x": 60.0, "past_par_z": 6.946803,
-    },
-}
-
-# ---------------------------------------------------------------------------
-# 2. Funciones del Gemelo Digital (Síntesis, Simulación Forward e Inversa)
-# ---------------------------------------------------------------------------
-def synthesize_container_recipe(
-    name: str,
-    volume_ml: float,
-    diameter_mm: float,
-    container_weight_g: float,
-    material: str,
-    target_pu: float,
-    capacity_bph: int,
-    belt_width_m: float = 2.4,
-    packing_efficiency: float = 0.82,
-    infeed_temp_c: float = 4.0,
-    max_discharge_temp_c: float = 31.0,
-    min_pickup_temp_c: float = 50.8,
-) -> dict:
-    props = MATERIAL_PROPS[material]
-    v_liq_m3 = volume_ml * 1e-6
-    m_liq_kg = volume_ml * 1e-3 * 1.005
-    m_env_kg = container_weight_g * 1e-3
-    d_m = max(diameter_mm * 1e-3, 1e-3)
-
-    h_m = (4.0 * v_liq_m3 / (np.pi * d_m**2)) * 1.08
-    area_eff_m2 = np.pi * d_m * h_m + 0.5 * np.pi * (d_m**2)
-
-    heat_capacity_jk = m_liq_kg * CP_BEER + m_env_kg * props["cp"]
-    k_up = (props["u_up"] * area_eff_m2) / heat_capacity_jk
-    k_down = (props["u_down"] * area_eff_m2) / heat_capacity_jk
-    k_gap = (props["u_gap"] * area_eff_m2) / heat_capacity_jk
-
-    area_footprint_m2 = (d_m**2) / max(packing_efficiency, 0.1)
-    containers_per_m = max(belt_width_m / area_footprint_m2, 1.0)
-    speed_ms = (capacity_bph / 3600.0) / containers_per_m
-
-    return {
-        "id": 99,
-        "product_no": "GEN",
-        "name": name,
-        "setpoint_pu": float(target_pu),
-        "lowest_pu_allowed": round(target_pu * 0.94, 2),
-        "low_alarm_pu": round(target_pu * 0.92, 2),
-        "high_alarm_pu": round(target_pu * 2.5, 2),
-        "capacity_bph": int(capacity_bph),
-        "max_speed_ms": round(speed_ms, 6),
-        "min_speed_ms": round(speed_ms * 0.30, 6),
-        "diameter_m": round(d_m, 5),
-        "liquid_weight_kg": round(m_liq_kg, 4),
-        "container_weight_kg": round(m_env_kg, 4),
-        "heat_capacity_jk": round(heat_capacity_jk, 4),
-        "avg_heat_up_coeff": round(k_up, 6),
-        "avg_heat_down_coeff": round(k_down, 6),
-        "avg_heat_gap_coeff": round(k_gap, 6),
-        "infeed_temp_c": float(infeed_temp_c),
-        "discharge_temp_c": float(max_discharge_temp_c),
-        "min_temp_pu_pickup_c": float(min_pickup_temp_c),
-        "past_par_x": 60.0,
-        "past_par_z": 6.946803,
-    }
-
-
-def simulate_tunnel(
-    zone_temps: np.ndarray,
-    zone_lengths_m: np.ndarray,
-    speed_ms: float,
-    rec: dict,
-    dx_m: float = 0.05,
-):
-    dt_sec = dx_m / max(speed_ms, 1e-5)
-    t_prod = float(rec["infeed_temp_c"])
-    pu_acc = 0.0
-    pos_m = 0.0
-    x_list, t_list, pu_list, z_list = [], [], [], []
-
-    for idx, (z_temp, z_len) in enumerate(zip(zone_temps, zone_lengths_m), start=1):
-        steps = max(1, int(round(z_len / dx_m)))
-        step_len = z_len / steps
-        step_dt = step_len / max(speed_ms, 1e-5)
-        for _ in range(steps):
-            k = rec["avg_heat_up_coeff"] if z_temp >= t_prod else rec["avg_heat_down_coeff"]
-            t_prod = t_prod + (z_temp - t_prod) * (1.0 - np.exp(-k * step_dt))
-            if t_prod >= rec["min_temp_pu_pickup_c"]:
-                pu_acc += (step_dt / 60.0) * (
-                    10.0 ** ((t_prod - rec["past_par_x"]) / rec["past_par_z"])
-                )
-            pos_m += step_len
-            x_list.append(pos_m)
-            t_list.append(t_prod)
-            pu_list.append(pu_acc)
-            z_list.append(f"Z{idx}")
-
-    df_prof = pd.DataFrame({
-        "Distancia (m)": np.round(x_list, 2),
-        "Zona": z_list,
-        "Temp. Producto (°C)": np.round(t_list, 2),
-        "UP Acumuladas": np.round(pu_list, 2),
-    })
-    return df_prof, float(pu_acc), float(t_prod), float(np.max(t_list))
-
-
-def optimize_zone_setpoints(
-    rec: dict,
-    zone_lengths_m: np.ndarray,
-    speed_ms: float,
-    base_temps: np.ndarray,
-    past_indices: list[int],
-    cool_indices: list[int],
-    max_peak_c: float = 63.5,
-) -> np.ndarray:
-    opt_idx = past_indices + cool_indices
-    x0 = base_temps[opt_idx].copy()
-    bounds = [(49.0, 74.0) for _ in past_indices] + [(18.0, 45.0) for _ in cool_indices]
-
-    def loss_fn(x):
-        cand = base_temps.copy()
-        cand[opt_idx] = x
-        df_p, pu_f, t_out, t_peak = simulate_tunnel(cand, zone_lengths_m, speed_ms, rec)
-        err_pu = 12.0 * (pu_f - rec["setpoint_pu"]) ** 2
-        err_out = 5.0 * max(0.0, t_out - rec["discharge_temp_c"]) ** 2
-        err_peak = 25.0 * max(0.0, t_peak - max_peak_c) ** 2
-        smooth = 0.05 * float(np.sum(np.diff(cand) ** 2))
-        return err_pu + err_out + err_peak + smooth
-
-    res = minimize(loss_fn, x0, method="L-BFGS-B", bounds=bounds)
-    out_temps = base_temps.copy()
-    out_temps[opt_idx] = np.round(res.x, 1)
-    return out_temps
-
-
-# ---------------------------------------------------------------------------
-# 3. Interfaz principal en Streamlit
-# ---------------------------------------------------------------------------
-st.title("Simulador Predictivo - Pasteurizador de Cerveza")
-st.caption("Modelo híbrido configurado con parámetros termodinámicos y gráficos personalizados de alta precisión.")
-
-if "custom_recipes" not in st.session_state:
-    st.session_state.custom_recipes = {}
-
-with st.sidebar:
-    st.header("Parámetros de equipo")
-    modo = st.radio(
-        "Modo de operación",
-        ["Receta de Base de Datos", "Generador de Nueva Receta"],
-    )
-
-    n_zones = st.selectbox("Número de Cámaras / Zonas", [9, 10, 11, 12], index=2)
-    total_len = st.number_input("Longitud Total del Túnel (m)", min_value=10.0, max_value=45.0, value=22.0, step=0.5)
-    belt_width = st.slider("Ancho Útil del Pasteurizador (m)", min_value=1.5, max_value=6.0, value=4.5, step=0.1)
-
-    all_catalog = {**RECIPES_KRONES_DB, **st.session_state.custom_recipes}
-
-    if modo == "Receta de Base de Datos":
-        receta_key = st.selectbox("Receta (tabProduct)", list(all_catalog.keys()))
-        receta_activa = all_catalog[receta_key].copy()
-    else:
-        st.subheader("Síntesis de Nuevo Envase")
-        new_name = st.text_input("Nombre de nueva receta", value="330ml Sleek Can - 12 PU")
-        material_sel = st.selectbox("Material", list(MATERIAL_PROPS.keys()))
-        vol_ml = st.number_input("Volumen neto (ml)", min_value=150.0, max_value=1500.0, value=330.0, step=5.0)
-        diam_mm = st.number_input("Diámetro envase (mm)", min_value=45.0, max_value=120.0, value=57.8, step=0.5)
-        cont_g = st.number_input("Peso envase vacío (g)", min_value=5.0, max_value=900.0, value=10.5, step=0.5)
-        bph_new = st.number_input("Cadencia objetivo (Bph)", min_value=5000, max_value=120000, value=85000, step=1000)
-        pu_new = st.number_input("UP objetivo", min_value=1.0, max_value=80.0, value=12.0, step=0.5)
-        t_out_new = st.number_input("Temp. descarga máx. (°C)", min_value=15.0, max_value=45.0, value=29.0, step=0.5)
-
-        receta_activa = synthesize_container_recipe(
-            name=new_name,
-            volume_ml=vol_ml,
-            diameter_mm=diam_mm,
-            container_weight_g=cont_g,
-            material=material_sel,
-            target_pu=pu_new,
-            capacity_bph=int(bph_new),
-            belt_width_m=belt_width,
-            max_discharge_temp_c=t_out_new,
-        )
-        if st.button("Guardar en catálogo de sesión"):
-            st.session_state.custom_recipes[f"GEN - {new_name}"] = receta_activa
-            st.success("Receta guardada en la sesión actual.")
-
-    default_speed = receta_activa["max_speed_ms"] if receta_activa["max_speed_ms"] > 0 else 0.008
-    speed_ms = st.slider(
-        "Velocidad de cinta (m/s)",
-        min_value=0.001,
-        max_value=0.020,
-        value=float(np.clip(default_speed, 0.001, 0.020)),
-        step=0.0005,
-        format="%.4f",
-    )
-
-zone_lengths = np.full(n_zones, total_len / n_zones)
-base_profile = np.linspace(29.0, 62.5, max(1, n_zones // 2 + 1))
-cool_profile = np.linspace(55.0, 24.0, max(1, n_zones - len(base_profile)))
-init_temps = np.concatenate([base_profile, cool_profile])[:n_zones]
-if len(init_temps) < n_zones:
-    init_temps = np.pad(init_temps, (0, n_zones - len(init_temps)), constant_values=25.0)
-
-st.subheader("Variables Operativas: Setpoints de Temperatura por Cámara")
-cols_per_row = 6
-zone_temps = []
-for start_i in range(0, n_zones, cols_per_row):
-    row_cols = st.columns(cols_per_row)
-    for j in range(cols_per_row):
-        idx = start_i + j
-        if idx < n_zones:
-            with row_cols[j]:
-                val = st.number_input(
-                    f"Cámara {idx + 1} (°C)",
-                    min_value=10.0,
-                    max_value=95.0,
-                    value=float(np.round(init_temps[idx], 1)),
-                    step=0.5,
-                    key=f"z_sp_{idx}",
-                )
-                zone_temps.append(val)
-
-zone_temps_arr = np.array(zone_temps, dtype=float)
-
-past_idx = [i for i in range(1, max(2, n_zones - 2))]
-cool_idx = [i for i in range(max(2, n_zones - 2), n_zones)]
-
-if st.button("Auto-optimizar Setpoints para UP Objetivo"):
-    opt_arr = optimize_zone_setpoints(
-        receta_activa, zone_lengths, speed_ms, zone_temps_arr, past_idx, cool_idx
-    )
-    for i, v in enumerate(opt_arr):
-        st.session_state[f"z_sp_{i}"] = float(v)
-    st.rerun()
-
-df_prof, pu_final, t_discharge, t_peak = simulate_tunnel(
-    zone_temps_arr, zone_lengths, speed_ms, receta_activa
-)
-
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("UP Predichas", f"{pu_final:.2f}", delta=f"Obj: {receta_activa['setpoint_pu']:.1f}")
-m2.metric("Temp. Descarga (°C)", f"{t_discharge:.2f}", delta=f"Lím: {receta_activa['discharge_temp_c']:.1f}")
-m3.metric("Temp. Pico Producto (°C)", f"{t_peak:.2f}")
-m4.metric("Capacidad Calorífica (J/K)", f"{receta_activa['heat_capacity_jk']:.1f}")
+        "diameter_m": 0.06, "liquid_weight_kg": 0.5, "
