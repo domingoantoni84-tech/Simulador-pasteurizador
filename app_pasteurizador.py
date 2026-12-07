@@ -595,4 +595,4 @@ m1, m2, m3, m4 = st.columns(4)
 m1.metric("UP Predichas", f"{pu_final:.2f}", delta=f"Obj: {receta_activa['setpoint_pu']:.1f}")
 m2.metric("Temp. Descarga (°C)", f"{t_discharge:.2f}", delta=f"Lím: {receta_activa['discharge_temp_c']:.1f}")
 m3.metric("Temp. Pico Producto (°C)", f"{t_peak:.2f}")
-m4.metric("Capacidad Calorífica (J/K)", f"{receta_
+m4.metric("Capacidad Calorífica (J/K)", f"{receta_activa['heat_capacity_jk']:.1f}")
