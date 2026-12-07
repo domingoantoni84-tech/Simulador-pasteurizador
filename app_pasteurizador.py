@@ -24,7 +24,7 @@ class PasteurizerDeepSimulator(nn.Module):
 
 def calculate_pu(temp_curve, dt_minutes, kill_point=55.0):
     """
-    Calcula la letalidad y UP acumuladas a partir del Killing Point (>= 55 °C).
+    Calcula la imagen térmica y UP acumuladas a partir del Killing Point (>= 55 °C).
     """
     lethality_rate = np.where(temp_curve >= kill_point, 10 ** ((temp_curve - 60.0) / 10.0), 0.0)
     return lethality_rate, np.cumsum(lethality_rate * dt_minutes)
@@ -236,6 +236,6 @@ fig.add_hline(
 fig.update_layout(
     height=480, 
     hovermode="x unified", 
-    title=f"Perfil Térmico y Letalidad Acumulada ({tipo_envase})"
+    title=f"Perfil Térmico y UP's Acumulada ({tipo_envase})"
 )
 st.plotly_chart(fig, use_container_width=True)
