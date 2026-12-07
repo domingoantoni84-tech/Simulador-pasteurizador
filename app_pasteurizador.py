@@ -352,3 +352,8 @@ RECIPES_KRONES_DB = {
         "setpoint_pu": 1.0, "lowest_pu_allowed": 0.0, "low_alarm_pu": 0.0, "high_alarm_pu": 100.0,
         "capacity_bph": 0, "max_speed_ms": 0.0, "min_speed_ms": 0.0,
         "diameter_m": 0.06, "liquid_weight_kg": 0.5, "container_weight_kg": 0.25,
+        "heat_capacity_jk": 2000.0,
+        "avg_heat_up_coeff": 0.0, "avg_heat_down_coeff": 0.0, "avg_heat_gap_coeff": 0.0,
+        "infeed_temp_c": 4.0, "discharge_temp_c": 0.0, "min_temp_pu_pickup_c": 50.8,
+        "past_par_x": 60.0, "past_par_z": 6.946803,
+    },
