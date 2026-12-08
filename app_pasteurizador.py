@@ -5,7 +5,6 @@ import os
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 from scipy.optimize import minimize
 
@@ -341,173 +340,7 @@ def optimize_setpoints(
     return [float(v) for v in out]
 
 
-def build_plotly_chart(
-    df_prof: pd.DataFrame,
-    zone_temps: np.ndarray,
-    zone_lengths_m: np.ndarray,
-    target_pu: float,
-    max_peak_c: float,
-    title_text: str,
-    cursor_dist_m: float | None = None,
-):
-    fig = go.Figure()
-
-    x_pos = 0.0
-    for idx, (sp_c, z_len) in enumerate(zip(zone_temps, zone_lengths_m), start=1):
-        x_next = x_pos + float(z_len)
-        sp_val = round(float(sp_c), 1)
-        fig.add_trace(
-            go.Bar(
-                x=[x_pos],
-                y=[sp_val],
-                width=[float(z_len)],
-                offset=0.0,
-                name="Setpoint Cámara (°C)",
-                legendgroup="camaras",
-                showlegend=(idx == 1),
-                marker=dict(
-                    color="rgba(29, 111, 242, 0.28)",
-                    line=dict(color="rgba(96, 165, 250, 0.85)", width=1.0),
-                ),
-                hovertemplate=(
-                    f"<b>Cámara {idx}</b><br>"
-                    f"Tramo: {x_pos:.2f} m – {x_next:.2f} m<br>"
-                    f"Setpoint Cámara: <b>{sp_val:.1f} °C</b><extra></extra>"
-                ),
-            )
-        )
-        x_pos = x_next
-
-    fig.add_trace(
-        go.Scatter(
-            x=df_prof["Distancia (m)"],
-            y=df_prof["Temperatura de la botella (°C)"],
-            mode="lines",
-            name="Temperatura de la botella (°C)",
-            line=dict(color="#ff2b2b", width=3.0),
-            customdata=np.stack(
-                [
-                    df_prof["Cámara"].astype(str).values,
-                    df_prof["Setpoint Cámara (°C)"].astype(float).values,
-                    df_prof["UPs Acumuladas"].astype(float).values,
-                ],
-                axis=-1,
-            ),
-            hovertemplate=(
-                "<b>Distancia: %{x:.2f} m</b> (%{customdata[0]})<br>"
-                "Setpoint Cámara: <b>%{customdata[1]:.1f} °C</b><br>"
-                "Temp. Botella: <b>%{y:.2f} °C</b><br>"
-                "UPs Acumuladas: <b>%{customdata[2]:.2f}</b><extra></extra>"
-            ),
-        )
-    )
-
-    fig.add_trace(
-        go.Scatter(
-            x=df_prof["Distancia (m)"],
-            y=df_prof["UPs Acumuladas"],
-            mode="lines",
-            name="UPs Acumuladas",
-            yaxis="y2",
-            fill="tozeroy",
-            fillcolor="rgba(230, 214, 25, 0.25)",
-            line=dict(color="#f5e027", width=2.2),
-            customdata=np.stack(
-                [
-                    df_prof["Cámara"].astype(str).values,
-                    df_prof["Setpoint Cámara (°C)"].astype(float).values,
-                    df_prof["Temperatura de la botella (°C)"].astype(float).values,
-                ],
-                axis=-1,
-            ),
-            hovertemplate=(
-                "<b>Distancia: %{x:.2f} m</b> (%{customdata[0]})<br>"
-                "UPs Acumuladas: <b>%{y:.2f}</b><br>"
-                "Temp. Botella: <b>%{customdata[2]:.2f} °C</b><br>"
-                "Setpoint Cámara: <b>%{customdata[1]:.1f} °C</b><extra></extra>"
-            ),
-        )
-    )
-
-    fig.add_hline(
-        y=float(max_peak_c),
-        line_dash="dash",
-        line_color="#ffa500",
-        line_width=1.4,
-        annotation_text=f"Máx. Temp: {float(max_peak_c):.1f} °C",
-        annotation_position="top left",
-    )
-    fig.add_hline(
-        y=float(target_pu),
-        yref="y2",
-        line_dash="dash",
-        line_color="#2ecc71",
-        line_width=1.4,
-        annotation_text=f"Obj: {float(target_pu):.1f} UP",
-        annotation_position="bottom right",
-    )
-
-    if cursor_dist_m is not None:
-        fig.add_vline(
-            x=float(cursor_dist_m),
-            line_color="#38bdf8",
-            line_width=2.0,
-        )
-
-    max_y1 = max(
-        float(df_prof["Setpoint Cámara (°C)"].max()) if not df_prof.empty else 65.0,
-        float(df_prof["Temperatura de la botella (°C)"].max()) if not df_prof.empty else 65.0,
-        float(max_peak_c),
-        65.0,
-    )
-    max_y2 = max(
-        float(df_prof["UPs Acumuladas"].max()) if not df_prof.empty else 1.0,
-        float(target_pu),
-        1.0,
-    )
-
-    fig.update_layout(
-        title=dict(text=title_text),
-        height=440,
-        hovermode="x unified",
-        paper_bgcolor="#111317",
-        plot_bgcolor="#111317",
-        font=dict(color="#f9fafb"),
-        xaxis=dict(
-            title="Distancia del Túnel (m)",
-            gridcolor="#262b34",
-            zeroline=False,
-        ),
-        yaxis=dict(
-            title="Temperatura (°C)",
-            range=[0, max_y1 * 1.08],
-            gridcolor="#262b34",
-            zeroline=False,
-        ),
-        yaxis2=dict(
-            title="UPs Acumuladas",
-            overlaying="y",
-            side="right",
-            range=[0, max_y2 * 1.12],
-            showgrid=False,
-            zeroline=False,
-            tickfont=dict(color="#f5e027"),
-            titlefont=dict(color="#f5e027"),
-        ),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="left",
-            x=0.0,
-            bgcolor="rgba(24, 27, 32, 0.85)",
-        ),
-        margin=dict(l=55, r=60, t=70, b=50),
-    )
-    return fig
-
-
-def build_matplotlib_fallback(
+def build_matplotlib_chart(
     df_prof: pd.DataFrame,
     zone_temps: np.ndarray,
     zone_lengths_m: np.ndarray,
@@ -527,7 +360,8 @@ def build_matplotlib_fallback(
         "grid.color": "#262b34",
     }
     with plt.rc_context(style_ctx):
-        fig, ax1 = plt.subplots(figsize=(11, 4.3), dpi=105)
+        fig, ax1 = plt.subplots(figsize=(11.5, 4.8), dpi=110)
+
         x_pos = 0.0
         for idx, (sp_c, z_len) in enumerate(zip(zone_temps, zone_lengths_m), start=1):
             ax1.bar(
@@ -536,7 +370,7 @@ def build_matplotlib_fallback(
                 width=float(z_len),
                 align="edge",
                 color="#1d6ff2",
-                alpha=0.32,
+                alpha=0.30,
                 edgecolor="#60a5fa",
                 linewidth=1.0,
                 label="Setpoint Cámara (°C)" if idx == 1 else "_nolegend_",
@@ -547,8 +381,9 @@ def build_matplotlib_fallback(
             df_prof["Distancia (m)"],
             df_prof["Temperatura de la botella (°C)"],
             color="#ff2b2b",
-            linewidth=2.5,
-            label="Temperatura de la botella",
+            linewidth=2.6,
+            label="Temp. Botella (°C)",
+            zorder=4,
         )
         ax1.axhline(
             float(max_peak_c),
@@ -556,9 +391,24 @@ def build_matplotlib_fallback(
             linestyle="--",
             linewidth=1.2,
             label=f"Máx. Temp: {max_peak_c:.1f} °C",
+            zorder=3,
         )
         if cursor_dist_m is not None:
-            ax1.axvline(float(cursor_dist_m), color="#38bdf8", linestyle="-", linewidth=1.6)
+            ax1.axvline(
+                float(cursor_dist_m),
+                color="#38bdf8",
+                linestyle="-",
+                linewidth=1.7,
+                label="Posición botella.png",
+                zorder=5,
+            )
+
+        max_temp_data = max(
+            float(df_prof["Temperatura de la botella (°C)"].max()) if not df_prof.empty else 65.0,
+            float(np.max(zone_temps)) if len(zone_temps) > 0 else 65.0,
+            float(max_peak_c),
+        )
+        ax1.set_ylim(0.0, max_temp_data * 1.15)
         ax1.set_xlabel("Distancia del Túnel (m)")
         ax1.set_ylabel("Temperatura (°C)")
         ax1.grid(axis="y", linestyle=":", linewidth=0.7)
@@ -569,14 +419,16 @@ def build_matplotlib_fallback(
             0.0,
             df_prof["UPs Acumuladas"],
             color="#e6d619",
-            alpha=0.28,
+            alpha=0.22,
             label="UPs Acumuladas",
+            zorder=2,
         )
         ax2.plot(
             df_prof["Distancia (m)"],
             df_prof["UPs Acumuladas"],
             color="#f5e027",
-            linewidth=2.0,
+            linewidth=2.1,
+            zorder=4,
         )
         ax2.axhline(
             float(target_pu),
@@ -584,21 +436,31 @@ def build_matplotlib_fallback(
             linestyle="--",
             linewidth=1.2,
             label=f"Obj: {target_pu:.1f} UP",
+            zorder=3,
         )
+        max_pu_data = max(
+            float(df_prof["UPs Acumuladas"].max()) if not df_prof.empty else 1.0,
+            float(target_pu),
+            1.0,
+        )
+        ax2.set_ylim(0.0, max_pu_data * 1.20)
         ax2.set_ylabel("UPs Acumuladas", color="#f5e027")
         ax2.tick_params(axis="y", colors="#f5e027")
-        ax2.set_ylim(bottom=0.0)
 
-        ax1.set_title(title_text, fontsize=11.5, pad=10)
+        ax1.set_title(title_text, fontsize=11.5, pad=34)
+
         h1, l1 = ax1.get_legend_handles_labels()
         h2, l2 = ax2.get_legend_handles_labels()
         ax1.legend(
             h1 + h2,
             l1 + l2,
-            loc="upper right",
+            loc="lower left",
+            bbox_to_anchor=(0.0, 1.01),
+            ncol=3,
+            frameon=True,
             facecolor="#181b20",
             edgecolor="#2d333b",
-            fontsize=8.5,
+            fontsize=8.3,
         )
         fig.tight_layout()
         return fig
@@ -871,36 +733,18 @@ def main():
         )
         c4.metric("UPs Acumuladas", f"{float(row_c['UPs Acumuladas']):.2f}")
 
-    st.markdown(
-        "**Leyenda:** Barras azules = Setpoint Cámara (°C) | "
-        "Línea roja = Temperatura de la botella (°C) | "
-        "Área amarilla translúcida = UPs Acumuladas | "
-        "Línea celeste = Posición actual de `botella.png`"
-    )
     chart_title = f"Perfil Térmico y UPs Acumuladas — {receta_activa['name']}"
-    try:
-        fig_pl = build_plotly_chart(
-            df_prof=df_prof,
-            zone_temps=zone_temps_arr,
-            zone_lengths_m=zone_lengths,
-            target_pu=float(receta_activa["setpoint_pu"]),
-            max_peak_c=63.5,
-            title_text=chart_title,
-            cursor_dist_m=float(dist_cursor),
-        )
-        st.plotly_chart(fig_pl, use_container_width=True)
-    except Exception:
-        fig_fb = build_matplotlib_fallback(
-            df_prof=df_prof,
-            zone_temps=zone_temps_arr,
-            zone_lengths_m=zone_lengths,
-            target_pu=float(receta_activa["setpoint_pu"]),
-            max_peak_c=63.5,
-            title_text=chart_title,
-            cursor_dist_m=float(dist_cursor),
-        )
-        st.pyplot(fig_fb, use_container_width=True)
-        plt.close(fig_fb)
+    fig_fb = build_matplotlib_chart(
+        df_prof=df_prof,
+        zone_temps=zone_temps_arr,
+        zone_lengths_m=zone_lengths,
+        target_pu=float(receta_activa["setpoint_pu"]),
+        max_peak_c=63.5,
+        title_text=chart_title,
+        cursor_dist_m=float(dist_cursor),
+    )
+    st.pyplot(fig_fb, use_container_width=True)
+    plt.close(fig_fb)
 
     with st.expander("Detalle de parámetros y tabla de perfil"):
         st.json(receta_activa)
