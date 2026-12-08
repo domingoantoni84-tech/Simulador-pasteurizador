@@ -9,11 +9,6 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy.optimize import minimize
 
-from src.krones_complement import (
-    cargar_fuente_krones_complemento,
-    verificar_pesos_pytorch,
-)
-
 try:
     import torch  # noqa: F401
 
@@ -355,11 +350,6 @@ def build_plotly_chart(
     title_text: str,
     cursor_dist_m: float | None = None,
 ):
-    df_clean = df_prof.copy()
-    for col in ["Distancia (m)", "Setpoint Cámara (°C)", "Temperatura de la botella (°C)", "UPs Acumuladas"]:
-        df_clean[col] = pd.to_numeric(df_clean[col], errors="coerce").ffill().bfill().fillna(0.0)
-    df_clean["Cámara"] = df_clean["Cámara"].fillna("Cámara 1").astype(str)
-
     fig = go.Figure()
 
     x_pos = 0.0
@@ -390,16 +380,16 @@ def build_plotly_chart(
 
     fig.add_trace(
         go.Scatter(
-            x=df_clean["Distancia (m)"],
-            y=df_clean["Temperatura de la botella (°C)"],
+            x=df_prof["Distancia (m)"],
+            y=df_prof["Temperatura de la botella (°C)"],
             mode="lines",
-            name="Temp. Botella (°C)",
+            name="Temperatura de la botella (°C)",
             line=dict(color="#ff2b2b", width=3.0),
             customdata=np.stack(
                 [
-                    df_clean["Cámara"].values,
-                    df_clean["Setpoint Cámara (°C)"].values,
-                    df_clean["UPs Acumuladas"].values,
+                    df_prof["Cámara"].astype(str).values,
+                    df_prof["Setpoint Cámara (°C)"].astype(float).values,
+                    df_prof["UPs Acumuladas"].astype(float).values,
                 ],
                 axis=-1,
             ),
@@ -414,19 +404,19 @@ def build_plotly_chart(
 
     fig.add_trace(
         go.Scatter(
-            x=df_clean["Distancia (m)"],
-            y=df_clean["UPs Acumuladas"],
+            x=df_prof["Distancia (m)"],
+            y=df_prof["UPs Acumuladas"],
             mode="lines",
             name="UPs Acumuladas",
             yaxis="y2",
             fill="tozeroy",
-            fillcolor="rgba(230, 214, 25, 0.24)",
+            fillcolor="rgba(230, 214, 25, 0.25)",
             line=dict(color="#f5e027", width=2.2),
             customdata=np.stack(
                 [
-                    df_clean["Cámara"].values,
-                    df_clean["Setpoint Cámara (°C)"].values,
-                    df_clean["Temperatura de la botella (°C)"].values,
+                    df_prof["Cámara"].astype(str).values,
+                    df_prof["Setpoint Cámara (°C)"].astype(float).values,
+                    df_prof["Temperatura de la botella (°C)"].astype(float).values,
                 ],
                 axis=-1,
             ),
@@ -465,20 +455,20 @@ def build_plotly_chart(
         )
 
     max_y1 = max(
-        float(df_clean["Setpoint Cámara (°C)"].max()) if not df_clean.empty else 65.0,
-        float(df_clean["Temperatura de la botella (°C)"].max()) if not df_clean.empty else 65.0,
+        float(df_prof["Setpoint Cámara (°C)"].max()) if not df_prof.empty else 65.0,
+        float(df_prof["Temperatura de la botella (°C)"].max()) if not df_prof.empty else 65.0,
         float(max_peak_c),
         65.0,
     )
     max_y2 = max(
-        float(df_clean["UPs Acumuladas"].max()) if not df_clean.empty else 1.0,
+        float(df_prof["UPs Acumuladas"].max()) if not df_prof.empty else 1.0,
         float(target_pu),
         1.0,
     )
 
     fig.update_layout(
-        title=dict(text=title_text, y=0.98, x=0.0, xanchor="left"),
-        height=470,
+        title=dict(text=title_text),
+        height=440,
         hovermode="x unified",
         paper_bgcolor="#111317",
         plot_bgcolor="#111317",
@@ -510,11 +500,9 @@ def build_plotly_chart(
             y=1.02,
             xanchor="left",
             x=0.0,
-            bgcolor="rgba(24, 27, 32, 0.92)",
-            bordercolor="#2d333b",
-            borderwidth=1,
+            bgcolor="rgba(24, 27, 32, 0.85)",
         ),
-        margin=dict(l=55, r=60, t=115, b=50),
+        margin=dict(l=55, r=60, t=70, b=50),
     )
     return fig
 
@@ -539,8 +527,7 @@ def build_matplotlib_fallback(
         "grid.color": "#262b34",
     }
     with plt.rc_context(style_ctx):
-        fig, ax1 = plt.subplots(figsize=(11.5, 5.0), dpi=110)
-
+        fig, ax1 = plt.subplots(figsize=(11, 4.3), dpi=105)
         x_pos = 0.0
         for idx, (sp_c, z_len) in enumerate(zip(zone_temps, zone_lengths_m), start=1):
             ax1.bar(
@@ -549,7 +536,7 @@ def build_matplotlib_fallback(
                 width=float(z_len),
                 align="edge",
                 color="#1d6ff2",
-                alpha=0.30,
+                alpha=0.32,
                 edgecolor="#60a5fa",
                 linewidth=1.0,
                 label="Setpoint Cámara (°C)" if idx == 1 else "_nolegend_",
@@ -560,9 +547,8 @@ def build_matplotlib_fallback(
             df_prof["Distancia (m)"],
             df_prof["Temperatura de la botella (°C)"],
             color="#ff2b2b",
-            linewidth=2.6,
-            label="Temp. Botella (°C)",
-            zorder=4,
+            linewidth=2.5,
+            label="Temperatura de la botella",
         )
         ax1.axhline(
             float(max_peak_c),
@@ -570,24 +556,9 @@ def build_matplotlib_fallback(
             linestyle="--",
             linewidth=1.2,
             label=f"Máx. Temp: {max_peak_c:.1f} °C",
-            zorder=3,
         )
         if cursor_dist_m is not None:
-            ax1.axvline(
-                float(cursor_dist_m),
-                color="#38bdf8",
-                linestyle="-",
-                linewidth=1.7,
-                label="Posición botella.png",
-                zorder=5,
-            )
-
-        max_temp_data = max(
-            float(df_prof["Temperatura de la botella (°C)"].max()) if not df_prof.empty else 65.0,
-            float(np.max(zone_temps)) if len(zone_temps) > 0 else 65.0,
-            float(max_peak_c),
-        )
-        ax1.set_ylim(0.0, max_temp_data * 1.15)
+            ax1.axvline(float(cursor_dist_m), color="#38bdf8", linestyle="-", linewidth=1.6)
         ax1.set_xlabel("Distancia del Túnel (m)")
         ax1.set_ylabel("Temperatura (°C)")
         ax1.grid(axis="y", linestyle=":", linewidth=0.7)
@@ -598,16 +569,14 @@ def build_matplotlib_fallback(
             0.0,
             df_prof["UPs Acumuladas"],
             color="#e6d619",
-            alpha=0.22,
+            alpha=0.28,
             label="UPs Acumuladas",
-            zorder=2,
         )
         ax2.plot(
             df_prof["Distancia (m)"],
             df_prof["UPs Acumuladas"],
             color="#f5e027",
-            linewidth=2.1,
-            zorder=4,
+            linewidth=2.0,
         )
         ax2.axhline(
             float(target_pu),
@@ -615,33 +584,22 @@ def build_matplotlib_fallback(
             linestyle="--",
             linewidth=1.2,
             label=f"Obj: {target_pu:.1f} UP",
-            zorder=3,
         )
-        max_pu_data = max(
-            float(df_prof["UPs Acumuladas"].max()) if not df_prof.empty else 1.0,
-            float(target_pu),
-            1.0,
-        )
-        ax2.set_ylim(0.0, max_pu_data * 1.20)
         ax2.set_ylabel("UPs Acumuladas", color="#f5e027")
         ax2.tick_params(axis="y", colors="#f5e027")
+        ax2.set_ylim(bottom=0.0)
 
-        ax1.set_title(title_text, fontsize=11.5, pad=48)
-
+        ax1.set_title(title_text, fontsize=11.5, pad=10)
         h1, l1 = ax1.get_legend_handles_labels()
         h2, l2 = ax2.get_legend_handles_labels()
         ax1.legend(
             h1 + h2,
             l1 + l2,
-            loc="lower left",
-            bbox_to_anchor=(0.0, 1.01),
-            ncol=3,
-            frameon=True,
+            loc="upper right",
             facecolor="#181b20",
             edgecolor="#2d333b",
-            fontsize=8.3,
+            fontsize=8.5,
         )
-        fig.subplots_adjust(top=0.78)
         fig.tight_layout()
         return fig
 
@@ -683,20 +641,6 @@ def main():
             step=0.1,
         )
 
-        fuente_krones_ruta = st.text_input(
-            "Fuente Krones (.xlsx o carpeta .txt)",
-            value="krones_recetas_pasteurizador_normalizado.xlsx"
-            if os.path.exists("krones_recetas_pasteurizador_normalizado.xlsx")
-            else ("data_krones" if os.path.isdir("data_krones") else ""),
-        )
-        recipes_db_activa = cargar_fuente_krones_complemento(
-            fuente_krones_ruta, RECIPES_DB, n_zones=n_zones
-        )
-
-        pth_status = verificar_pesos_pytorch("modelo_pasterutizador.pth")
-        if pth_status:
-            st.caption(pth_status)
-
         if modo == "Generador de Recetas":
             vol_base = st.selectbox(
                 "Volumen base (ml)",
@@ -717,14 +661,14 @@ def main():
             )
             rec_token = f"gen_{vol_base}_{material_sel}_{decks}_{n_zones}"
         else:
-            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(recipes_db_activa.keys()))
-            base_rec = recipes_db_activa[receta_key].copy()
+            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(RECIPES_DB.keys()))
+            base_rec = RECIPES_DB[receta_key].copy()
             base_rec["capacity_bph"] = (
                 int(base_rec["capacity_bph"] * decks)
                 if base_rec["capacity_bph"] > 0
                 else 20000 * decks
             )
-            rec_token = f"db_{base_rec['product_no']}_{receta_key}_{decks}_{n_zones}"
+            rec_token = f"db_{base_rec['product_no']}_{decks}_{n_zones}"
 
     st.subheader("Parámetros Editables de la Receta")
     p1, p2, p3, p4 = st.columns(4)
@@ -927,6 +871,12 @@ def main():
         )
         c4.metric("UPs Acumuladas", f"{float(row_c['UPs Acumuladas']):.2f}")
 
+    st.markdown(
+        "**Leyenda:** Barras azules = Setpoint Cámara (°C) | "
+        "Línea roja = Temperatura de la botella (°C) | "
+        "Área amarilla translúcida = UPs Acumuladas | "
+        "Línea celeste = Posición actual de `botella.png`"
+    )
     chart_title = f"Perfil Térmico y UPs Acumuladas — {receta_activa['name']}"
     try:
         fig_pl = build_plotly_chart(
@@ -952,6 +902,19 @@ def main():
         st.pyplot(fig_fb, use_container_width=True)
         plt.close(fig_fb)
 
+    with st.expander("Detalle de parámetros y tabla de perfil"):
+        st.json(receta_activa)
+        st.dataframe(df_prof, use_container_width=True)
+        st.download_button(
+            "Descargar receta (JSON)",
+            data=json.dumps(receta_activa, indent=2),
+            file_name=f"{receta_activa['name'].replace(' ', '_')}.json",
+            mime="application/json",
+        )
 
-if __name__ == "__main__":
+
+try:
     main()
+except Exception as err:
+    st.error("Ocurrió un error al renderizar la aplicación:")
+    st.exception(err)
