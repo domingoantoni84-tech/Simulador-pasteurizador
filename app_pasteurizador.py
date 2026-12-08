@@ -567,4 +567,385 @@ def build_matplotlib_fallback(
             label=f"Máx. Temp: {max_peak_c:.1f} °C",
             zorder=3,
         )
-        if cursor_dist_m
+        if cursor_dist_m is not None:
+            ax1.axvline(
+                float(cursor_dist_m),
+                color="#38bdf8",
+                linestyle="-",
+                linewidth=1.7,
+                label="Posición botella.png",
+                zorder=5,
+            )
+
+        max_temp_data = max(
+            float(df_prof["Temperatura de la botella (°C)"].max()) if not df_prof.empty else 65.0,
+            float(np.max(zone_temps)) if len(zone_temps) > 0 else 65.0,
+            float(max_peak_c),
+        )
+        ax1.set_ylim(0.0, max_temp_data * 1.15)
+        ax1.set_xlabel("Distancia del Túnel (m)")
+        ax1.set_ylabel("Temperatura (°C)")
+        ax1.grid(axis="y", linestyle=":", linewidth=0.7)
+
+        ax2 = ax1.twinx()
+        ax2.fill_between(
+            df_prof["Distancia (m)"],
+            0.0,
+            df_prof["UPs Acumuladas"],
+            color="#e6d619",
+            alpha=0.22,
+            label="UPs Acumuladas",
+            zorder=2,
+        )
+        ax2.plot(
+            df_prof["Distancia (m)"],
+            df_prof["UPs Acumuladas"],
+            color="#f5e027",
+            linewidth=2.1,
+            zorder=4,
+        )
+        ax2.axhline(
+            float(target_pu),
+            color="#2ecc71",
+            linestyle="--",
+            linewidth=1.2,
+            label=f"Obj: {target_pu:.1f} UP",
+            zorder=3,
+        )
+        max_pu_data = max(
+            float(df_prof["UPs Acumuladas"].max()) if not df_prof.empty else 1.0,
+            float(target_pu),
+            1.0,
+        )
+        ax2.set_ylim(0.0, max_pu_data * 1.20)
+        ax2.set_ylabel("UPs Acumuladas", color="#f5e027")
+        ax2.tick_params(axis="y", colors="#f5e027")
+
+        ax1.set_title(title_text, fontsize=11.5, pad=48)
+
+        h1, l1 = ax1.get_legend_handles_labels()
+        h2, l2 = ax2.get_legend_handles_labels()
+        ax1.legend(
+            h1 + h2,
+            l1 + l2,
+            loc="lower left",
+            bbox_to_anchor=(0.0, 1.01),
+            ncol=3,
+            frameon=True,
+            facecolor="#181b20",
+            edgecolor="#2d333b",
+            fontsize=8.3,
+        )
+        fig.subplots_adjust(top=0.78)
+        fig.tight_layout()
+        return fig
+
+
+def main():
+    st.title("Simulador Predictivo - Pasteurizador de Cerveza")
+    st.caption(
+        "Generador de Recetas con edición directa de parámetros, setpoints por cámara, "
+        "cadencia en BPH (1 o 2 pisos), KPIs y UPs acumuladas."
+    )
+
+    if "opt_map" not in st.session_state:
+        st.session_state.opt_map = {}
+
+    with st.sidebar:
+        st.header("Configuración de Túnel y Receta")
+        modo = st.radio(
+            "Modo de receta",
+            ["Generador de Recetas", "Receta de Base de Datos (tabProduct)"],
+        )
+        arquitectura = st.selectbox(
+            "Arquitectura del Túnel",
+            ["1 Piso (Single-Deck)", "2 Pisos (Double-Deck)"],
+        )
+        decks = 1 if "1 Piso" in arquitectura else 2
+        n_zones = st.selectbox("Número de Cámaras / Zonas", [9, 10, 11, 12], index=2)
+        total_len = st.number_input(
+            "Longitud Total del Túnel (m)",
+            min_value=10.0,
+            max_value=45.0,
+            value=22.0,
+            step=0.5,
+        )
+        belt_width = st.slider(
+            "Ancho Útil del Pasteurizador (m)",
+            min_value=1.5,
+            max_value=6.0,
+            value=4.5,
+            step=0.1,
+        )
+
+        if modo == "Generador de Recetas":
+            vol_base = st.selectbox(
+                "Volumen base (ml)",
+                [330, 340, 500, 710, 740, 970, 1000, 1200],
+                index=0,
+            )
+            material_sel = st.selectbox("Material del envase", list(MATERIAL_PROPS.keys()))
+            def_bph = (65000 if "Aluminio" in material_sel else 32000) * decks
+            base_rec = compute_initial_recipe_params(
+                volume_ml=vol_base,
+                material=material_sel,
+                target_pu=12.0,
+                capacity_bph=def_bph,
+                decks=decks,
+                n_zones=n_zones,
+                infeed_temp_c=4.5,
+                discharge_temp_c=29.5,
+            )
+            rec_token = f"gen_{vol_base}_{material_sel}_{decks}_{n_zones}"
+        else:
+            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(RECIPES_DB.keys()))
+            base_rec = RECIPES_DB[receta_key].copy()
+            base_rec["capacity_bph"] = (
+                int(base_rec["capacity_bph"] * decks)
+                if base_rec["capacity_bph"] > 0
+                else 20000 * decks
+            )
+            rec_token = f"db_{base_rec['product_no']}_{decks}_{n_zones}"
+
+    st.subheader("Parámetros Editables de la Receta")
+    p1, p2, p3, p4 = st.columns(4)
+    with p1:
+        setpoint_pu = st.number_input(
+            "setpoint_pu (UPs Obj.)",
+            min_value=0.1,
+            max_value=150.0,
+            value=float(base_rec["setpoint_pu"]),
+            step=0.5,
+            key=f"p_pu_{rec_token}",
+        )
+        volumen_ml = st.number_input(
+            "Volumen neto (ml)",
+            min_value=100,
+            max_value=2500,
+            value=int(base_rec.get("volume_ml", 330)),
+            step=10,
+            key=f"p_vol_{rec_token}",
+        )
+    with p2:
+        capacity_bph = st.number_input(
+            "capacity_bph (BPH)",
+            min_value=500,
+            max_value=250000,
+            value=int(base_rec["capacity_bph"]),
+            step=1000,
+            key=f"p_bph_{rec_token}",
+        )
+        heat_capacity_jk = st.number_input(
+            "heat_capacity_jk (J/K)",
+            min_value=100.0,
+            max_value=20000.0,
+            value=float(base_rec["heat_capacity_jk"]),
+            step=50.0,
+            format="%.2f",
+            key=f"p_hc_{rec_token}",
+        )
+    with p3:
+        avg_heat_up_coeff = st.number_input(
+            "avg_heat_up_coeff",
+            min_value=0.0,
+            max_value=0.1,
+            value=float(base_rec["avg_heat_up_coeff"]),
+            step=0.0005,
+            format="%.6f",
+            key=f"p_kup_{rec_token}",
+        )
+        avg_heat_down_coeff = st.number_input(
+            "avg_heat_down_coeff",
+            min_value=0.0,
+            max_value=0.1,
+            value=float(base_rec["avg_heat_down_coeff"]),
+            step=0.0005,
+            format="%.6f",
+            key=f"p_kdown_{rec_token}",
+        )
+    with p4:
+        infeed_temp_c = st.number_input(
+            "infeed_temp_c (°C)",
+            min_value=-2.0,
+            max_value=40.0,
+            value=float(base_rec["infeed_temp_c"]),
+            step=0.5,
+            key=f"p_tin_{rec_token}",
+        )
+        discharge_temp_c = st.number_input(
+            "discharge_temp_c (°C)",
+            min_value=0.0,
+            max_value=50.0,
+            value=float(base_rec["discharge_temp_c"]),
+            step=0.5,
+            key=f"p_tout_{rec_token}",
+        )
+
+    diam_from_vol_m = (
+        max(
+            ((volumen_ml * 1e-6) / (np.pi * 0.08)) ** 0.5,
+            float(base_rec.get("diameter_m", 0.065)),
+        )
+        if modo == "Generador de Recetas"
+        else float(base_rec.get("diameter_m", 0.065))
+    )
+
+    receta_activa = {
+        **base_rec,
+        "name": f"{base_rec['name']} | {volumen_ml}ml | {setpoint_pu:.1f} PU",
+        "volume_ml": int(volumen_ml),
+        "setpoint_pu": float(setpoint_pu),
+        "capacity_bph": int(capacity_bph),
+        "heat_capacity_jk": float(heat_capacity_jk),
+        "avg_heat_up_coeff": float(avg_heat_up_coeff),
+        "avg_heat_down_coeff": float(avg_heat_down_coeff),
+        "infeed_temp_c": float(infeed_temp_c),
+        "discharge_temp_c": float(discharge_temp_c),
+        "diameter_m": diam_from_vol_m,
+    }
+
+    speed_ms = bph_to_speed_ms(capacity_bph, receta_activa["diameter_m"], belt_width, decks)
+    bph_real = speed_ms_to_bph(speed_ms, receta_activa["diameter_m"], belt_width, decks)
+
+    preset_temps = adapt_zone_setpoints(receta_activa.get("zone_setpoints_c"), n_zones)
+    active_temps = st.session_state.opt_map.get(rec_token, preset_temps)
+    zone_lengths = np.full(n_zones, total_len / n_zones)
+
+    st.subheader("Variables Operativas: Setpoints de Temperatura por Cámara")
+    zone_temps = []
+    for start_i in range(0, n_zones, 6):
+        row_cols = st.columns(6)
+        for j in range(6):
+            idx = start_i + j
+            if idx < n_zones:
+                with row_cols[j]:
+                    val = st.number_input(
+                        f"Cámara {idx + 1} (°C)",
+                        min_value=10.0,
+                        max_value=95.0,
+                        value=float(active_temps[idx]),
+                        step=0.5,
+                        key=f"sp_{rec_token}_{idx}",
+                    )
+                    zone_temps.append(val)
+
+    zone_temps_arr = np.asarray(zone_temps, dtype=float)
+
+    if st.button("Auto-optimizar Setpoints para UPs Objetivo"):
+        st.session_state.opt_map[rec_token] = optimize_setpoints(
+            receta_activa, zone_lengths, speed_ms, zone_temps_arr
+        )
+        st.rerun()
+
+    df_prof, pu_final, t_discharge, t_peak = simulate_tunnel(
+        zone_temps_arr, zone_lengths, speed_ms, receta_activa
+    )
+
+    k1, k2, k3, k4, k5 = st.columns(5)
+    k1.metric(
+        "UPs Acumuladas Predichas",
+        f"{pu_final:.2f}",
+        delta=f"Obj: {receta_activa['setpoint_pu']:.1f}",
+    )
+    k2.metric("Cadencia Operativa", f"{bph_real:,.0f} BPH", delta=arquitectura)
+    k3.metric("Velocidad Cinta", f"{speed_ms:.4f} m/s")
+    k4.metric(
+        "Temp. Descarga",
+        f"{t_discharge:.2f} °C",
+        delta=f"Lím: {receta_activa['discharge_temp_c']:.1f} °C",
+    )
+    k5.metric("Temp. Pico Botella", f"{t_peak:.2f} °C")
+
+    max_dist = float(df_prof["Distancia (m)"].max()) if not df_prof.empty else float(total_len)
+    default_cursor = round(min(max_dist, max(0.0, total_len * 0.65)), 2)
+
+    st.markdown("### Cursor de Botella (`botella.png`) en el Túnel")
+    dist_cursor = st.slider(
+        "Desliza para mover la botella a lo largo del túnel (m)",
+        min_value=0.0,
+        max_value=max(max_dist, 0.1),
+        value=min(default_cursor, max(max_dist, 0.1)),
+        step=0.1,
+        key="cursor_botella_tunnel",
+    )
+
+    bottle_img_path = next((p for p in BOTTLE_IMG_PATHS if os.path.exists(p)), None)
+    if not df_prof.empty:
+        idx_near = int((df_prof["Distancia (m)"] - dist_cursor).abs().idxmin())
+        row_c = df_prof.loc[idx_near]
+        pos_pct = min(
+            max((float(row_c["Distancia (m)"]) / max(max_dist, 0.1)) * 100.0, 0.0),
+            96.0,
+        )
+
+        if bottle_img_path:
+            uri = _img_to_data_uri(bottle_img_path)
+            visual_html = f"""
+            <div style="position:relative; width:100%; height:98px; background:#141820; border:1px solid #2b313c; border-radius:8px; margin-bottom:10px; overflow:hidden;">
+                <div style="position:absolute; left:0; right:0; bottom:10px; height:4px; background:#374151;"></div>
+                <div style="position:absolute; left:{pos_pct:.1f}%; bottom:12px; transform:translateX(-50%); text-align:center;">
+                    <img src="{uri}" alt="botella.png" style="height:70px; width:auto; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.65));" />
+                </div>
+            </div>
+            """
+            st.markdown(visual_html, unsafe_allow_html=True)
+        else:
+            st.caption(
+                "Coloca `botella.png` en `assets/botella.png` o en la raíz del proyecto "
+                "para mostrar la imagen del cursor."
+            )
+
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric(
+            "Posición / Cámara",
+            f"{float(row_c['Distancia (m)']):.2f} m",
+            delta=str(row_c["Cámara"]),
+        )
+        c2.metric("Setpoint Cámara (°C)", f"{float(row_c['Setpoint Cámara (°C)']):.1f} °C")
+        c3.metric(
+            "Temperatura de la botella (°C)",
+            f"{float(row_c['Temperatura de la botella (°C)']):.2f} °C",
+        )
+        c4.metric("UPs Acumuladas", f"{float(row_c['UPs Acumuladas']):.2f}")
+
+    chart_title = f"Perfil Térmico y UPs Acumuladas — {receta_activa['name']}"
+    try:
+        fig_pl = build_plotly_chart(
+            df_prof=df_prof,
+            zone_temps=zone_temps_arr,
+            zone_lengths_m=zone_lengths,
+            target_pu=float(receta_activa["setpoint_pu"]),
+            max_peak_c=63.5,
+            title_text=chart_title,
+            cursor_dist_m=float(dist_cursor),
+        )
+        st.plotly_chart(fig_pl, use_container_width=True)
+    except Exception:
+        fig_fb = build_matplotlib_fallback(
+            df_prof=df_prof,
+            zone_temps=zone_temps_arr,
+            zone_lengths_m=zone_lengths,
+            target_pu=float(receta_activa["setpoint_pu"]),
+            max_peak_c=63.5,
+            title_text=chart_title,
+            cursor_dist_m=float(dist_cursor),
+        )
+        st.pyplot(fig_fb, use_container_width=True)
+        plt.close(fig_fb)
+
+    with st.expander("Detalle de parámetros y tabla de perfil"):
+        st.json(receta_activa)
+        st.dataframe(df_prof, use_container_width=True)
+        st.download_button(
+            "Descargar receta (JSON)",
+            data=json.dumps(receta_activa, indent=2),
+            file_name=f"{receta_activa['name'].replace(' ', '_')}.json",
+            mime="application/json",
+        )
+
+
+try:
+    main()
+except Exception as err:
+    st.error("Ocurrió un error al renderizar la aplicación:")
+    st.exception(err)
