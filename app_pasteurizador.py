@@ -9,6 +9,11 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy.optimize import minimize
 
+from src.krones_complement import (
+    cargar_fuente_krones_complemento,
+    verificar_pesos_pytorch,
+)
+
 try:
     import torch  # noqa: F401
 
@@ -678,6 +683,20 @@ def main():
             step=0.1,
         )
 
+        fuente_krones_ruta = st.text_input(
+            "Fuente Krones (.xlsx o carpeta .txt)",
+            value="krones_recetas_pasteurizador_normalizado.xlsx"
+            if os.path.exists("krones_recetas_pasteurizador_normalizado.xlsx")
+            else ("data_krones" if os.path.isdir("data_krones") else ""),
+        )
+        recipes_db_activa = cargar_fuente_krones_complemento(
+            fuente_krones_ruta, RECIPES_DB, n_zones=n_zones
+        )
+
+        pth_status = verificar_pesos_pytorch("modelo_pasterutizador.pth")
+        if pth_status:
+            st.caption(pth_status)
+
         if modo == "Generador de Recetas":
             vol_base = st.selectbox(
                 "Volumen base (ml)",
@@ -698,14 +717,14 @@ def main():
             )
             rec_token = f"gen_{vol_base}_{material_sel}_{decks}_{n_zones}"
         else:
-            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(RECIPES_DB.keys()))
-            base_rec = RECIPES_DB[receta_key].copy()
+            receta_key = st.selectbox("Seleccionar receta (tabProduct)", list(recipes_db_activa.keys()))
+            base_rec = recipes_db_activa[receta_key].copy()
             base_rec["capacity_bph"] = (
                 int(base_rec["capacity_bph"] * decks)
                 if base_rec["capacity_bph"] > 0
                 else 20000 * decks
             )
-            rec_token = f"db_{base_rec['product_no']}_{decks}_{n_zones}"
+            rec_token = f"db_{base_rec['product_no']}_{receta_key}_{decks}_{n_zones}"
 
     st.subheader("Parámetros Editables de la Receta")
     p1, p2, p3, p4 = st.columns(4)
@@ -933,19 +952,6 @@ def main():
         st.pyplot(fig_fb, use_container_width=True)
         plt.close(fig_fb)
 
-    with st.expander("Detalle de parámetros y tabla de perfil"):
-        st.json(receta_activa)
-        st.dataframe(df_prof, use_container_width=True)
-        st.download_button(
-            "Descargar receta (JSON)",
-            data=json.dumps(receta_activa, indent=2),
-            file_name=f"{receta_activa['name'].replace(' ', '_')}.json",
-            mime="application/json",
-        )
 
-
-try:
+if __name__ == "__main__":
     main()
-except Exception as err:
-    st.error("Ocurrió un error al renderizar la aplicación:")
-    st.exception(err)
